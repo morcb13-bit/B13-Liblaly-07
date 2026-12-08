@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図4-1 二本の輪の噛み合わせ</title>
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;touch-action:none}
+.ctl{display:flex;gap:12px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:4px 10px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図4-1　二本の輪の噛み合わせ ― 写しは一段ずつ ―</h1>
+<canvas id="c" width="720" height="720"></canvas>
+<div class="ctl">
+<button id="play">一段ずつ写す</button>
+<button id="stop">止める</button>
+<label><input type="checkbox" id="spin" checked> 回して見る</label>
+<span id="info"></span>
+</div>
+<p>第3章の輪 R0（色つき）と、その隣の輪の一本（紫）です。二本は 600 胞体の中で面を 20 枚分け合い、歯が半分ずれたファスナーのように噛み合っています。</p>
+<ul>
+<li>R0 の正四面体 3 個を一つのヌクレオチドとして区切り、一段ずつ写していきます。太く光る 3 個が鋳型の一段、紫に光る 2 個が、それと面で向かい合う隣の正四面体です。塗った三角形が分け合う面です。</li>
+<li>どの一段も、隣の正四面体ちょうど 2 個と向かい合い、10 段と 10 組が一対一に対応します。二本の輪全体を重ねる回転はありません。写しは一段ずつの噛み合わせです。</li>
+<li>図は影です。横の広がりは R0 の 132° の面への影、高さは R0 の 12° の面の角を長さに直したものです。頂点・面・対応は黄金比の整数 a＋bφ で厳密に出し、図にするところだけ小数に直しています。上端と下端は 4 次元ではつながっています。</li>
+</ul>
+</div>
+<script>
+const D={"r0": [[0.5984, 0.2293, 0.0], [-0.5708, 0.2913, 0.3968], [0.1655, -0.6191, 0.7936], [0.3493, 0.5373, 1.1904], [-0.633, -0.0999, 1.5872], [0.4978, -0.4036, 1.984], [-0.0332, 0.64, 2.3808], [-0.4534, -0.4529, 2.7776], [0.64, -0.0339, 3.1743], [-0.403, 0.4983, 3.5711], [-0.1006, -0.6329, 3.9679], [0.5377, 0.3487, 4.3647], [-0.6189, 0.1662, 4.7615], [0.2906, -0.5712, 5.1583], [0.23, 0.5982, 5.5551], [-0.5984, -0.2293, 5.9519], [0.5708, -0.2913, 6.3487], [-0.1655, 0.6191, 6.7455], [-0.3493, -0.5373, 7.1423], [0.633, 0.0999, 7.5391], [-0.4978, 0.4036, 7.9359], [0.0332, -0.64, 8.3327], [0.4534, 0.4529, 8.7294], [-0.64, 0.0339, 9.1262], [0.403, -0.4983, 9.523], [0.1006, 0.6329, 9.9198], [-0.5377, -0.3487, 10.3166], [0.6189, -0.1662, 10.7134], [-0.2906, 0.5712, 11.1102], [-0.23, -0.5982, 11.507]], "rj": [[0.64, -0.0339, 3.1743], [-0.1006, -0.6329, 3.9679], [1.0687, -0.6948, 4.1663], [0.5377, 0.3487, 4.3647], [0.2906, -0.5712, 5.1583], [1.273, 0.066, 5.3567], [0.23, 0.5982, 5.5551], [0.5708, -0.2913, 6.3487], [0.9911, 0.8016, 6.5471], [-0.1655, 0.6191, 6.7455], [0.633, 0.0999, 7.5391], [0.3306, 1.2311, 7.7375], [-0.4978, 0.4036, 7.9359], [0.4534, 0.4529, 8.7294], [-0.4561, 1.1903, 8.9278], [-0.64, 0.0339, 9.1262], [0.1006, 0.6329, 9.9198], [-1.0687, 0.6948, 10.1182], [-0.5377, -0.3487, 10.3166], [-0.2906, 0.5712, 11.1102], [-1.273, -0.066, 11.3086], [-0.23, -0.5982, 11.507], [-0.5708, 0.2913, 0.3968], [-0.9911, -0.8016, 0.5952], [0.1655, -0.6191, 0.7936], [-0.633, -0.0999, 1.5872], [-0.3306, -1.2311, 1.7856], [0.4978, -0.4036, 1.984], [-0.4534, -0.4529, 2.7776], [0.4561, -1.1903, 2.9759]], "shared": [[1, 22, [["a", 4], ["a", 1], ["a", 2]]], [2, 24, [["a", 5], ["a", 4], ["a", 2]]], [4, 25, [["a", 5], ["a", 4], ["a", 7]]], [5, 27, [["a", 8], ["a", 5], ["a", 7]]], [7, 28, [["a", 8], ["a", 7], ["a", 10]]], [8, 0, [["a", 8], ["a", 10], ["a", 11]]], [10, 1, [["a", 13], ["a", 10], ["a", 11]]], [11, 3, [["a", 13], ["a", 14], ["a", 11]]], [13, 4, [["a", 16], ["a", 13], ["a", 14]]], [14, 6, [["a", 17], ["a", 16], ["a", 14]]], [16, 7, [["a", 17], ["a", 16], ["a", 19]]], [17, 9, [["a", 17], ["a", 19], ["a", 20]]], [19, 10, [["a", 22], ["a", 19], ["a", 20]]], [20, 12, [["a", 22], ["a", 20], ["a", 23]]], [22, 13, [["a", 25], ["a", 22], ["a", 23]]], [23, 15, [["a", 26], ["a", 25], ["a", 23]]], [25, 16, [["a", 26], ["a", 25], ["a", 28]]], [26, 18, [["a", 26], ["a", 29], ["a", 28]]], [28, 19, [["a", 29], ["a", 28], ["a", 1]]], [29, 21, [["a", 29], ["a", 1], ["a", 2]]]]};
+const A=D.r0,B=D.rj,SH=D.shared,N=30,C=2;
+const COL=["#c0392b","#2471a3","#1e8449"],PUR="#7d3c98";
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let yaw=0.6,pitch=0.2,step=-1,auto=true,acc=0,last=null,drag=null;
+const zs=A.map(p=>p[2]);const cz=(Math.min(...zs)+Math.max(...zs))/2;
+function pr(p){let x=p[0],y=p[1],z=p[2]-cz;let c=Math.cos(yaw),s=Math.sin(yaw);let X=c*x+s*y,Y=-s*x+c*y;
+ let cp=Math.cos(pitch),sp=Math.sin(pitch);let Zv=cp*z+sp*Y,Dp=-sp*z+cp*Y;const sc=cv.width/14;return [cv.width/2+X*sc*2.0,cv.height/2-Zv*sc,Dp];}
+function pt(t){return t[0]=='a'?A[t[1]]:B[t[1]];}
+function near(p,q){return Math.abs(p[2]-q[2])<3;}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+ const blk=step>=0?[0,1,2].map(t=>(3*step+C+t)%N):[];
+ const facing=new Set(),faces=[];
+ for(const [k,m,f] of SH){if(blk.includes(k)){facing.add(m);faces.push(f);}}
+ const L=[];
+ for(let k=0;k<N;k++)for(const d of [1,2,3]){const j=k+d;if(j<N)L.push([A[k],A[j],d==3?COL[k%3]:"rgba(90,90,90,0.35)",d==3?2.5:1]);}
+ for(let k=0;k<N;k++)for(const d of [1,2,3]){const j=k+d;if(j<N&&near(B[k],B[j]))L.push([B[k],B[j],"rgba(125,60,152,0.35)",1]);}
+ for(const k of blk)for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){const i=k+a,j=k+b;if(i<N&&j<N)L.push([A[i],A[j],"#f39c12",3.5]);}
+ for(const m of facing)for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){const i=(m+a)%N,j=(m+b)%N;if(near(B[i],B[j]))L.push([B[i],B[j],PUR,3.5]);}
+ const P=L.map(l=>[pr(l[0]),pr(l[1]),l[2],l[3]]);P.sort((a,b)=>(a[0][2]+a[1][2])-(b[0][2]+b[1][2]));
+ for(const f of faces){const q=f.map(t=>pr(pt(t)));ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.lineTo(q[1][0],q[1][1]);ctx.lineTo(q[2][0],q[2][1]);ctx.closePath();ctx.fillStyle="rgba(243,156,18,0.35)";ctx.fill();}
+ for(const [p,q,c,w] of P){ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();}
+ for(let i=0;i<N;i++){const p=pr(B[i]);ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,7);ctx.fillStyle=PUR;ctx.fill();}
+ for(let i=0;i<N;i++){const p=pr(A[i]);ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fillStyle=COL[i%3];ctx.fill();}
+ document.getElementById('info').textContent=step>=0?("段 "+(step+1)+" / 10：鋳型の正四面体 "+blk.join("・")+" ↔ 隣の正四面体 "+[...facing].sort((a,b)=>a-b).join("・")):"";}
+function tick(t){if(last===null)last=t;const dt=Math.max(0,t-last);last=t;
+ if(document.getElementById('spin').checked&&!drag)yaw+=dt*0.0003;
+ if(auto){acc+=dt;if(acc>1300){acc=0;step=(step+1)%10;}}
+ draw();requestAnimationFrame(tick);}
+document.getElementById('play').onclick=()=>{auto=true;};
+document.getElementById('stop').onclick=()=>{auto=false;};
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.4,Math.min(1.4,drag[3]+(e.clientY-drag[1])*0.01));});
+cv.addEventListener('pointerup',()=>{drag=null;});
+requestAnimationFrame(tick);
+</script></body></html>

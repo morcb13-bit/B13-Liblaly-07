@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図3-1 600 胞体の中で閉じる正四面体の輪</title>
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;touch-action:none}
+.ctl{display:flex;gap:12px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:4px 10px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図3-1　600 胞体の中で閉じる正四面体の輪 ― 3 本の筋が 36° ずつ回る ―</h1>
+<canvas id="c" width="720" height="720"></canvas>
+<div class="ctl">
+<button id="play">一歩ずつ足す</button>
+<button id="all">30 個すべて</button>
+<label><input type="checkbox" id="spin" checked> 回して見る</label>
+<span id="info"></span>
+</div>
+<p>正四面体を一つ置き、分け合う面の向こうにただ一つある正四面体へ進む、を繰り返した一本道です。4 次元の 600 胞体の中では、30 個目で最初の正四面体に戻って閉じます。</p>
+<ul>
+<li>頂点の色は 3 本の筋です（<span class="k" style="background:#c0392b"></span>筋 0 <span class="k" style="background:#2471a3"></span>筋 1 <span class="k" style="background:#1e8449"></span>筋 2）。頂点を三つおきにたどると、どの筋も 10 個で閉じた十角形になります。</li>
+<li>正四面体を一つ進めるごとに、4 次元の二つの面の中で 12° と 132° 回ります。三つ進める（筋に沿って一段）と、二つの面でともに 36° 回ります。10 段で一回りです。</li>
+<li>図は影です。横の広がりは 132° の面への影、高さは 12° の面の円に沿った長さを伸ばして並べたものです。伸ばしたので、いちばん上の三つの正四面体といちばん下はこの図では離れていますが、4 次元ではつながって輪になっています。600 胞体の頂点・辺・正四面体と回転の角は、黄金比の整数 a＋bφ で厳密に出し、図にするところだけ小数に直しています。</li>
+</ul>
+</div>
+<script>
+const P=[[-0.3894, -0.50898, 0.0], [0.6388, 0.05119, 0.39679], [-0.46548, 0.44047, 0.79359], [-0.01586, -0.64066, 1.19038], [0.48671, 0.41689, 1.58717], [-0.63549, 0.08274, 1.98396], [0.36373, -0.52763, 2.38076], [0.14872, 0.62336, 2.77755], [-0.56276, -0.30659, 3.17434], [0.6044, -0.21306, 3.57114], [-0.24609, 0.59172, 3.96793], [-0.27507, -0.57882, 4.36472], [0.6142, 0.18289, 4.76152], [-0.54689, 0.33407, 5.15831], [0.11768, -0.62995, 5.5551], [0.3894, 0.50898, 5.95189], [-0.6388, -0.05119, 6.34869], [0.46548, -0.44047, 6.74548], [0.01586, 0.64066, 7.14227], [-0.48671, -0.41689, 7.53907], [0.63549, -0.08274, 7.93586], [-0.36373, 0.52763, 8.33265], [-0.14872, -0.62336, 8.72945], [0.56276, 0.30659, 9.12624], [-0.6044, 0.21306, 9.52303], [0.24609, -0.59172, 9.91982], [0.27507, 0.57882, 10.31662], [-0.6142, -0.18289, 10.71341], [0.54689, -0.33407, 11.1102], [-0.11768, 0.62995, 11.507]];
+const N=30, COL=["#c0392b","#2471a3","#1e8449"];
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let yaw=0.6,pitch=0.25,shown=4,auto=false,last=null,drag=null;
+const cz=(P[N-1][2])/2;
+function proj(p){let x=p[0],y=p[1],z=p[2]-cz;
+ let c=Math.cos(yaw),s=Math.sin(yaw);let X=c*x+s*y,Y=-s*x+c*y;
+ let cp=Math.cos(pitch),sp=Math.sin(pitch);let Zv=cp*z+sp*Y,D=-sp*z+cp*Y;
+ const sc=cv.width/14;return [cv.width/2+X*sc*2.2,cv.height/2-Zv*sc,D];}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+ const n=shown; const pr=P.map(proj); const E=[];
+ for(let k=0;k<n;k++){for(const d of [1,2,3]){if(k+d<N)E.push([k,k+d,d]);}}
+ E.sort((a,b)=>(pr[a[0]][2]+pr[a[1]][2])-(pr[b[0]][2]+pr[b[1]][2]));
+ for(const [a,b,d] of E){ctx.beginPath();ctx.moveTo(pr[a][0],pr[a][1]);ctx.lineTo(pr[b][0],pr[b][1]);
+  if(d==3){ctx.strokeStyle=COL[a%3];ctx.lineWidth=3;}else{ctx.strokeStyle="rgba(90,90,90,0.45)";ctx.lineWidth=1.2;}ctx.stroke();}
+ const vis=new Set();for(let k=0;k<Math.min(n+3,N);k++)vis.add(k);
+ [...vis].sort((a,b)=>pr[a][2]-pr[b][2]).forEach(i=>{ctx.beginPath();ctx.arc(pr[i][0],pr[i][1],6,0,7);ctx.fillStyle=COL[i%3];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();});
+ document.getElementById('info').textContent="正四面体 "+Math.min(n,N)+" 個"+(n>=N?"（閉じた）":"");}
+function tick(t){if(last===null)last=t;const dt=Math.max(0,t-last);last=t;
+ if(document.getElementById('spin').checked&&!drag)yaw+=dt*0.0004;
+ if(auto&&shown<N){acc+=dt;if(acc>350){acc=0;shown++;if(shown>=N)auto=false;}}
+ draw();requestAnimationFrame(tick);}
+let acc=0;
+document.getElementById('play').onclick=()=>{shown=1;auto=true;acc=0;};
+document.getElementById('all').onclick=()=>{shown=N;auto=false;};
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.4,Math.min(1.4,drag[3]+(e.clientY-drag[1])*0.01));});
+cv.addEventListener('pointerup',()=>{drag=null;});
+shown=N;requestAnimationFrame(tick);
+</script></body></html>

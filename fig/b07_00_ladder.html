@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>図0-1 番地 22〜27 の生命の形</title>
+<style>
+  body{margin:0;background:#f1eee7;color:#1e2a26;font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  h1{font-size:18px;margin:4px 0 10px}
+  svg{width:100%;height:auto;display:block;background:#faf8f3;border:1px solid #c9c4b8}
+  .ctl{margin:8px 0;font-size:13px}
+  button{font:inherit;padding:3px 10px;margin-right:6px;background:#fff;border:1px solid #8a948f;border-radius:3px;cursor:pointer}
+  p{font-size:14px;line-height:1.75;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>図0-1　番地 22〜27 の生命の形</h1>
+<svg id="fig" viewBox="0 0 720 540"></svg>
+<div class="ctl"><button id="play">止める</button><span id="cap"></span></div>
+<p>プランク長を 0 番地とし、13 倍するごとに番地が一つ上がります。下から 22〜27 番地の段を並べ、本に出てくる物を、大きさの番地の段に描きました。段の中の左右の位置は、その段の下端からの倍率（13 倍で右端）です。</p>
+<p>流れる印は本の軸です。25 番地の光（青 430 nm と赤 662 nm）を、23 番地のクロロフィルの輪が受け取ります。そこで受けた分で 24 番地のルビスコが炭素を足し、その全体が 26 番地の葉緑体に収まり、葉緑体は 26〜27 番地の植物の細胞に収まります。DNA は一段（塩基対の間隔 0.34 nm）が 22 番地、太さと一回りが 23 番地に入ります。境界をまたぐのは植物の細胞（10〜100 μm）だけです（検定 S0、ch00_addr.py）。</p>
+</div>
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg", svg=document.getElementById("fig");
+const LP=1.616255e-35, L13=Math.log(13);
+const X0=150, X1=690, Y0=500, H=78;               // 22 番地の下端が Y0
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function pos(m){const a=Math.log(m/LP)/L13;return {k:Math.floor(a),f:a-Math.floor(a),a:a}}
+function X(a){return X0+(a-Math.floor(a))*(X1-X0)}
+function Yk(k){return Y0-(k-22)*H}
+const band=["#e7e2d6","#efe9dc"];
+const W=[["22","51〜674 pm"],["23","0.67〜8.8 nm"],["24","8.8〜114 nm"],["25","114〜1483 nm"],["26","1.5〜19 μm"],["27","19〜251 μm"]];
+for(let i=0;i<6;i++){
+  const k=22+i, y=Yk(k);
+  el("rect",{x:X0,y:y-H,width:X1-X0,height:H,fill:band[i%2],stroke:"#b9b3a6","stroke-width":0.8});
+  const t=el("text",{x:X0-12,y:y-H/2-2,"text-anchor":"end","font-size":17,"font-weight":"bold",fill:"#1e2a26"});t.textContent=W[i][0]+" 番地";
+  const s=el("text",{x:X0-12,y:y-H/2+16,"text-anchor":"end","font-size":11,fill:"#55605b"});s.textContent=W[i][1];
+}
+const C={dna:"#7a4fb0",chl:"#2f8a4a",pro:"#b5442c",lig:"#1f5fa8",cel:"#c08a1e",ref:"#8a948f"};
+// 名前, 下限 m, 上限 m, 色, 名札の上下ずらし
+const items=[
+ ["C–C 結合",1.54e-10,0,C.ref,-1],
+ ["塩基対の間隔",3.4e-10,0,C.dna,1],
+ ["ブドウ糖",9e-10,0,C.pro,3],
+ ["クロロフィルの輪",1e-9,0,C.chl,1],
+ ["DNA の幅",2e-9,0,C.dna,-1],
+ ["DNA の一回り",3.4e-9,0,C.dna,1],
+ ["ルビスコ",1.1e-8,0,C.pro,-1],
+ ["光化学系 II",2e-8,0,C.chl,1],
+ ["リボソーム",2.5e-8,0,C.pro,-1],
+ ["グラナ",3e-7,6e-7,C.chl,-1],
+ ["青 430 nm",4.3e-7,0,C.lig,1],
+ ["緑 550 nm",5.5e-7,0,"#4a9a55",-1],
+ ["赤 662 nm",6.62e-7,0,"#c0392b",1],
+ ["葉緑体",5e-6,1e-5,C.chl,-1],
+ ["核",5e-6,1e-5,C.ref,2],
+ ["植物の細胞",1e-5,1e-4,C.cel,0]
+];
+const P={};
+for(const [n,lo,hi,col,dy] of items){
+  const a=pos(lo), y=Yk(a.k)-H/2+(dy===2?18:dy===3?-18:0);
+  if(hi){
+    const b=pos(hi);
+    if(b.k===a.k){
+      el("rect",{x:X(a.a),y:y-5,width:X(b.a)-X(a.a),height:10,rx:5,fill:col,opacity:0.75});
+      P[n]=[(X(a.a)+X(b.a))/2,y];
+    }else{ // 境界をまたぐ
+      el("rect",{x:X(a.a),y:y-5,width:X1-X(a.a),height:10,rx:5,fill:col,opacity:0.75});
+      const y2=Yk(b.k)-H/2;
+      el("rect",{x:X0,y:y2-5,width:X(b.a)-X0,height:10,rx:5,fill:col,opacity:0.75});
+      el("line",{x1:X1-2,y1:y-5,x2:X0+2,y2:y2+5,stroke:col,"stroke-dasharray":"3 3","stroke-width":1});
+      P[n]=[(X0+X(b.a))/2,y2];
+      const t2=el("text",{x:X(a.a)+6,y:y+22,"font-size":12,fill:"#1e2a26"});t2.textContent=n+"（下限）";
+    }
+  }else{
+    el("circle",{cx:X(a.a),cy:y,r:6,fill:col,stroke:"#fff","stroke-width":1.2});
+    P[n]=[X(a.a),y];
+  }
+  const p=P[n], t=el("text",{x:p[0],y:p[1]+(dy<0||dy===3?-12:22),"text-anchor":"middle","font-size":12,fill:"#1e2a26"});
+  t.textContent=n;
+}
+// 本の軸の道
+const route=[["赤 662 nm","25 番地の光"],["クロロフィルの輪","23 番地の輪が受ける"],["ルビスコ","24 番地で炭素を足す"],["葉緑体","26 番地の葉緑体に収まる"],["植物の細胞","27 番地の細胞に収まる"]];
+const path=route.map(r=>P[r[0]]);
+let d="M"+path.map(p=>p[0]+","+p[1]).join(" L");
+el("path",{d:d,fill:"none",stroke:"#1e2a26","stroke-width":1.2,"stroke-dasharray":"5 4",opacity:0.45});
+const dot=el("circle",{r:9,fill:"none",stroke:"#e0a21b","stroke-width":3});
+const cap=document.getElementById("cap");
+let t=0, run=true, last=performance.now();
+const seg=1.6;  // 一区間の秒
+function frame(now){
+  if(run){ t+=(now-last)/1000; }
+  last=now;
+  const n=route.length, T=seg*(n-1)+1.2, u=t%T;
+  let i=Math.min(n-2,Math.floor(u/seg)), f=Math.min(1,(u-i*seg)/seg);
+  if(u>=seg*(n-1)){i=n-2;f=1}
+  const a=path[i], b=path[i+1];
+  const x=a[0]+(b[0]-a[0])*f, y=a[1]+(b[1]-a[1])*f;
+  dot.setAttribute("cx",x);dot.setAttribute("cy",y);
+  cap.textContent=(f<0.5?route[i][1]:route[i+1][1]);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.getElementById("play").onclick=function(){run=!run;this.textContent=run?"止める":"動かす"};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図5-1 64 の席 ― 三つ組の番地 ―</title>
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+table{border-collapse:collapse;margin:0 auto;font-size:13px}
+td,th{border:1px solid #ccc;padding:3px 6px;text-align:center;min-width:64px;transition:background .4s,color .4s}
+th{background:#eee}
+td.f{font-weight:bold;background:#f3f3f3}
+.ctl{display:flex;gap:10px;justify-content:center;margin:10px 0;flex-wrap:wrap;font-size:14px}
+.ctl button{padding:4px 10px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+.ctl button.on{background:#333;color:#fff}
+.leg{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:13px;margin:6px 0}
+.leg span{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:3px}
+p,li{font-size:14px;line-height:1.75}
+</style></head><body><div class="wrap">
+<h1>図5-1　64 の席 ― 席の数は 2 と 3 だけ ―</h1>
+<div class="ctl"><button id="b1" class="on">席の数で色分け</button><button id="b2">四つずつの箱</button><button id="b3">芳香族と終わりの印</button><label><input type="checkbox" id="auto" checked> 自動で切り替え</label></div>
+<table id="t"></table>
+<div class="leg" id="leg"></div>
+<p>mRNA の文字 U・C・A・G を三つ並べた 64 の席と、そこで読まれるアミノ酸（標準の遺伝暗号表、教科書の知識）です。行は 1 文字目と 3 文字目、列は 2 文字目です。</p>
+<ul>
+<li><b>席の数で色分け</b>：一つのアミノ酸が持つ席の数は 1・2・3・4・6 のどれかで、すべて 2 と 3 の積 2<sup>a</sup>3<sup>b</sup> です。5 席のアミノ酸はありません。終わりの印も 3 席です。</li>
+<li><b>四つずつの箱</b>：1・2 文字目が同じ 4 席の箱 16 個は、4（8 箱）、2+2（6 箱）、3+1（1 箱、AU_）、2+1+1（1 箱、UG_）に割れます。</li>
+<li><b>芳香族と終わりの印</b>：芳香族アミノ酸（Phe・Tyr・Trp）の席と、終わりの印の席は、1 文字目がすべて U です。UA_ と UG_ の箱では、芳香族と終わりの印が隣り合っています。</li>
+</ul>
+</div>
+<script>
+const B="UCAG",AA="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+const NM={F:"Phe",L:"Leu",S:"Ser",Y:"Tyr","*":"終わり",C:"Cys",W:"Trp",P:"Pro",H:"His",Q:"Gln",R:"Arg",I:"Ile",M:"Met",T:"Thr",N:"Asn",K:"Lys",V:"Val",A:"Ala",D:"Asp",E:"Glu",G:"Gly"};
+const code={};let i=0;for(const a of B)for(const b of B)for(const c of B)code[a+b+c]=AA[i++];
+const cnt={};for(const k in code)cnt[code[k]]=(cnt[code[k]]||0)+1;
+const DC={1:"#f9e79f",2:"#aed6f1",3:"#f5b7b1",4:"#a9dfbf",6:"#d7bde2"};
+const t=document.getElementById('t');
+let h="<tr><th>1 文字目</th>"+[...B].map(b=>"<th>2 文字目 "+b+"</th>").join("")+"<th>3 文字目</th></tr>";
+for(const a of B)for(const c of B){h+="<tr>"+(c=="U"?"<td class='f' rowspan=4>"+a+"</td>":"");for(const b of B){const k=a+b+c;h+="<td id='c"+k+"'>"+k+"<br>"+NM[code[k]]+"</td>";}h+="<td class='f'>"+c+"</td></tr>";}
+t.innerHTML=h;
+const BOXC={"4":"#a9dfbf","2+2":"#aed6f1","3+1":"#f5b7b1","2+1+1":"#f9e79f"};
+function boxkind(a,b){const p={};for(const c of B){const v=code[a+b+c];p[v]=(p[v]||0)+1;}return Object.values(p).sort((x,y)=>y-x).join("+");}
+function mode(m){for(const id of["b1","b2","b3"])document.getElementById(id).classList.toggle("on",id=="b"+m);
+ const leg=document.getElementById('leg');
+ for(const k in code){const el=document.getElementById('c'+k);let bg="#fff",fg="#222";
+  if(m==1){bg=code[k]=="*"?"#555":DC[cnt[code[k]]];if(code[k]=="*")fg="#fff";}
+  if(m==2){bg=BOXC[boxkind(k[0],k[1])];}
+  if(m==3){if("FYW".includes(code[k])){bg="#e67e22";fg="#fff";}else if(code[k]=="*"){bg="#555";fg="#fff";}else bg=k[0]=="U"?"#fdf2e9":"#fff";}
+  el.style.background=bg;el.style.color=fg;}
+ if(m==1)leg.innerHTML=[1,2,3,4,6].map(d=>"<div><span style='background:"+DC[d]+"'></span>"+d+" 席</div>").join("")+"<div><span style='background:#555'></span>終わりの印（3 席）</div>";
+ if(m==2)leg.innerHTML=Object.entries(BOXC).map(([k,c])=>"<div><span style='background:"+c+"'></span>"+k+"</div>").join("");
+ if(m==3)leg.innerHTML="<div><span style='background:#e67e22'></span>芳香族（Phe・Tyr・Trp）</div><div><span style='background:#555'></span>終わりの印</div><div><span style='background:#fdf2e9'></span>1 文字目が U</div>";}
+let cur=1;document.getElementById('b1').onclick=()=>{cur=1;mode(1)};document.getElementById('b2').onclick=()=>{cur=2;mode(2)};document.getElementById('b3').onclick=()=>{cur=3;mode(3)};
+setInterval(()=>{if(document.getElementById('auto').checked){cur=cur%3+1;mode(cur);}},3500);
+mode(1);
+</script></body></html>
