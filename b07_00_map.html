@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>図0-0　宇宙の番地＜全体図＞</title>
+<style>
+  body{margin:0;background:#f1eee7;color:#1e2a26;font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  h1{font-size:18px;margin:4px 0 10px}
+  svg{width:100%;height:auto;display:block;background:#faf8f3;border:1px solid #c9c4b8}
+  .ctl{margin:8px 0;font-size:13px;min-height:22px}
+  button{font:inherit;padding:3px 10px;margin-right:8px;background:#fff;border:1px solid #8a948f;border-radius:3px;cursor:pointer}
+  p{font-size:14px;line-height:1.75;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>図0-0　宇宙の番地＜全体図＞</h1>
+<svg id="fig" viewBox="0 0 720 720"></svg>
+<div class="ctl"><button id="play">止める</button><span id="cap"></span></div>
+<p>プランク長を 0 番地とし、長さが 13 倍になるごとに番地が一つ上がります。下が 0 番地、上が 55 番地です。右に並べた目印は、教科書の大きさを整数の計算で番地に直したものです（ch00_map.py）。陽子は 17、ボーア半径は 22、可視光は 25、人の背丈は 31、天の川銀河は 50 番地にあります。</p>
+<p>左の括りは、シリーズ Nature Knows Only Addition の各巻が受け持つ番地です。06「物の形」は 15〜25 番地（素粒子から原子・分子・可視光まで）、07「生命の形」は 23〜27 番地（DNA から植物の細胞まで）です。08〜10 の巻は、人の大きさの流れ、地球、銀河へと番地を上がっていきます。最後の 13 は、梯子の両端を受け持ちます。プランク長のあとの 1〜14 番地には目印が一つもなく、上の端の 13^52（約 1400 万光年）は天の川銀河より上、観測できる宇宙の半径より下にあります。</p>
+<p>01〜05 の巻は番地を持ちません。この梯子を数えるための道具（足し算だけの計算、整数、平面、立体、高次元）を作る巻です。11・12 の巻も番地を持たず、信号と計算の道具の巻です。08〜12 の巻の題と番地は仮のものです。</p>
+</div>
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg", svg=document.getElementById("fig");
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function tx(x,y,s,a){const e=el("text",Object.assign({x:x,y:y},a||{}));e.textContent=s;return e}
+const N=56, TOP=24, BOT=696, RH=(BOT-TOP)/N, X0=200, X1=300;
+const Y=k=>BOT-(k+0.5)*RH;
+// 巻の受け持ち（番地の帯）。列 c は括りを描く位置（0 が梯子に近い）
+const V=[["13",0,14,"B13宇宙からBp宇宙へ",0,"#6b6457"],["06",15,25,"物の形",0,"#b5442c"],["07",23,27,"生命の形",1,"#2f7a3a"],
+         ["09",30,32,"流れの形（仮）",0,"#1f5fa8"],["10",33,38,"揺れと像（仮）",1,"#7a4fb0"],["08",38,52,"宇宙の形（仮）",0,"#c08a1e"],["13",53,55,"",0,"#6b6457"]];
+const defs=el("defs",{}), g=el("linearGradient",{id:"rb",x1:0,x2:1,y1:0,y2:0},defs);
+[["0","#7b4bc2"],["0.25","#2f6fd0"],["0.5","#3aa152"],["0.75","#e0b21b"],["1","#d23b2b"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},g));
+for(let k=0;k<N;k++){
+  let f=(k<=14||k>=53)?"#d9d4c8":"#ece7db";
+  if(k===25) f="url(#rb)";
+  el("rect",{x:X0,y:BOT-(k+1)*RH,width:X1-X0,height:RH,fill:f,stroke:"#faf8f3","stroke-width":0.8});
+  if(k%5===0||k===52) tx(X0-6,Y(k)+4,String(k),{"text-anchor":"end","font-size":10,fill:"#55605b"});
+}
+tx(X0-6,TOP-8,"番地",{"text-anchor":"end","font-size":10,fill:"#55605b"});
+for(const [n,k0,k1,name,c,col] of V){
+  const y0=BOT-k0*RH, y1=BOT-(k1+1)*RH, x=X0-30-c*58;
+  el("path",{d:`M${x+6},${y0-1} L${x},${y0-1} L${x},${y1+1} L${x+6},${y1+1}`,fill:"none",stroke:col,"stroke-width":1.6});
+  const ym=(y0+y1)/2;
+  if(k1-k0>=4){
+    tx(x-6,ym-2,n,{"text-anchor":"end","font-size":14,"font-weight":"bold",fill:col});
+    if(name) tx(x-6,ym+12,name,{"text-anchor":"end","font-size":10,fill:col});
+  }else{
+    tx(x-6,ym+4,n+(name?"　"+name:""),{"text-anchor":"end","font-size":11,"font-weight":"bold",fill:col});
+  }
+}
+el("line",{x1:X0-4,y1:BOT-53*RH,x2:X1+4,y2:BOT-53*RH,stroke:"#b5442c","stroke-width":1.6});
+tx(X1+8,BOT-53*RH+4,"13^52",{"font-size":11,fill:"#b5442c"});
+// 目印（ch00_map.py の出力）
+const M=[["プランク長",0],["陽子の半径 0.84 fm",17],["古典電子半径 2.82 fm",18],["電子のコンプトン波長 2.43 pm",20],
+["ボーア半径 52.9 pm",22],["C–C 結合 154 pm",22],["DNA の幅 2 nm",23],["ルビスコ 11 nm",24],["可視光 400〜700 nm",25],
+["葉緑体 5 μm",26],["植物の細胞 50 μm",27],["背景放射の山 1.06 mm",28],["人の背丈 1.7 m",31],["地球の半径 6371 km",37],
+["地球と太陽の距離 1.5億 km",41],["1 光年",45],["天の川銀河の差し渡し 10万光年",50],["観測できる宇宙の半径 465億光年",55]];
+const L=M.map(([n,k])=>({n:n,k:k,y:Y(k)})).sort((a,b)=>b.y-a.y);
+for(let it=0;it<200;it++){
+  for(let i=1;i<L.length;i++){const d=L[i-1].y-L[i].y;if(d<15){const s=(15-d)/2;L[i-1].y+=s;L[i].y-=s}}
+  for(const o of L){o.y=Math.min(BOT-4,Math.max(TOP+8,o.y))}
+}
+const lab={};
+for(const o of L){
+  el("circle",{cx:X1,cy:Y(o.k),r:3,fill:"#1e2a26"});
+  el("path",{d:`M${X1},${Y(o.k)} L${X1+30},${Y(o.k)} L${X1+56},${o.y} L${X1+64},${o.y}`,fill:"none",stroke:"#9aa39e","stroke-width":0.8});
+  const t=tx(X1+68,o.y+4,`${o.k}　${o.n}`,{"font-size":12,fill:"#1e2a26"});
+  (lab[o.k]=lab[o.k]||[]).push(o.n);
+}
+// 番地を持たない巻
+const bx=X1+68, by=BOT-14*RH;
+el("rect",{x:bx-8,y:by,width:300,height:118,rx:4,fill:"#f1eee7",stroke:"#b9b3a6"});
+tx(bx,by+20,"番地を持たない巻（道具）",{"font-size":12,"font-weight":"bold",fill:"#1e2a26"});
+[["01","動く図で読む足し算だけの数学"],["02","整数値で読み解く数学の諸問題"],["03","整数を平面に描く"],["04","平面から立体へ"],["05","立体から高次元へ"],["11・12","信号の形・計算する形（仮）"]]
+ .forEach(([n,s],i)=>tx(bx,by+38+i*14.5,n+"　"+s,{"font-size":11,fill:"#3a4440"}));
+// 走る目盛り
+const bar=el("rect",{x:X0-2,width:X1-X0+4,height:RH,fill:"none",stroke:"#e0a21b","stroke-width":2.5});
+const cap=document.getElementById("cap");
+function len(k){ // 表示だけに使う（判定には使わない）
+  const m=1.616255e-35*Math.pow(13,k);
+  const u=[[1e-15,"fm"],[1e-12,"pm"],[1e-9,"nm"],[1e-6,"μm"],[1e-3,"mm"],[1,"m"],[1e3,"km"],[9.461e15,"光年"]];
+  if(m<1e-15) return m.toExponential(2)+" m";
+  let best=u[0];for(const x of u){if(m>=x[0])best=x}
+  return (m/best[0]).toPrecision(3)+" "+best[1];
+}
+let k=0, run=true, acc=0, last=0;
+function frame(now){
+  const dt=last?Math.max(0,now-last):0; last=now;
+  if(run){acc+=dt; if(acc>260){acc=0;k=(k+1)%N}}
+  bar.setAttribute("y",BOT-(k+1)*RH);
+  const vols=V.filter(v=>k>=v[1]&&k<=v[2]).map(v=>v[0]);
+  const names=(lab[k]||[]).join("、");
+  cap.textContent=`番地 ${k}：${len(k)} 〜`+(vols.length?`　［${[...new Set(vols)].join("・")}］`:"")+(names?`　${names}`:"");
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.getElementById("play").onclick=function(){run=!run;this.textContent=run?"止める":"動かす"};
+})();
+</script>
+</body>
+</html>
