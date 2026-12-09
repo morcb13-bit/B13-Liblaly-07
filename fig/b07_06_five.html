@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図6-2 600 胞体の中の五つの環</title>
+<meta name="claude:search" content="クロロフィルの五つの環の骨組みを 4 次元の 600 胞体の正四面体に当て、4 次元で回しながら 3 次元へ写した動く図。点は原子、線は結合、太い線は各環の芯の辺。4 次元の多胞体の影の図。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;touch-action:none}
+.ctl{display:flex;gap:12px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:4px 10px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}</style></head><body><div class="wrap">
+<h1>図6-2　600 胞体の中の五つの環 ― どの環も一本の辺のまわりの 5 個 ―</h1>
+<canvas id="c" width="720" height="720"></canvas>
+<div class="ctl">
+<label><input type="checkbox" id="r4" checked> 4 次元で回す</label>
+<label><input type="checkbox" id="spin" checked> 3 次元で回す</label>
+<label><input type="checkbox" id="ax" checked> 環の芯の辺</label>
+</div>
+<p>クロロフィルの頭の骨組み（環 A〜D の 20 個、橋の炭素 4 個、環 E で足す炭素 2 個、計 26 個）を、4 次元の 600 胞体の正四面体に一つずつ当てた形です。結合は、二つの正四面体が面を分け合うことです。どの正四面体も面は 4 枚なので、炭素の手 4 本に当たります。</p>
+<ul>
+<li>点は正四面体の重心、線は結合です。色は環です（<span class="k" style="background:#c0392b"></span>A <span class="k" style="background:#2471a3"></span>B <span class="k" style="background:#1e8449"></span>C <span class="k" style="background:#8e44ad"></span>D <span class="k" style="background:#d68910"></span>E <span class="k" style="background:#7d7d7d"></span>橋）。環 C と環 E は C13・C14 の二つを分け合います。</li>
+<li>太い線は、各環の 5 個がそろって持つ辺（環の芯）です。600 胞体では、どの辺のまわりにも正四面体がちょうど 5 個並びます。面を分け合ってできる輪は長さ 5 が 720 本（辺の数と同じ）で、長さ 6 の輪は一本もありません。ここでは環は五員環にしかなりません。</li>
+<li>Mg はこの図に入れていません。4 次元での Mg の席は、まだ決まっていません。</li>
+<li>図は影です。600 胞体の頂点は黄金比の整数 a＋bφ で厳密に置き、図にするところだけ小数にして、4 次元の一つの面で回しながら 3 次元へ写しています。</li>
+</ul>
+<script>
+const D={"atoms": {"N21": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, 0.30902, 0.0], [-0.80902, -0.5, -0.30902, 0.0], [-0.80902, -0.30902, 0.0, -0.5]], "C1": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, 0.30902, 0.0], [-0.80902, -0.5, -0.30902, 0.0], [-0.80902, -0.30902, 0.0, 0.5]], "C4": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, 0.30902, 0.0], [-0.80902, 0.0, 0.5, -0.30902], [-0.80902, -0.30902, 0.0, -0.5]], "C2": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, 0.30902, 0.0], [-0.80902, 0.0, 0.5, 0.30902], [-0.80902, -0.30902, 0.0, 0.5]], "C20": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, -0.30902, 0.0], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, -0.30902, 0.0, 0.5]], "C3": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, 0.30902, 0.0], [-0.80902, 0.0, 0.5, 0.30902], [-0.80902, 0.0, 0.5, -0.30902]], "C5": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.0, 0.5, -0.30902], [-0.80902, -0.30902, 0.0, -0.5]], "C19": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, -0.30902, 0.0], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.0, -0.5, -0.30902]], "C6": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.0, 0.5, -0.30902], [-0.80902, 0.5, 0.30902, 0.0]], "C18": [[-0.5, -0.30902, -0.80902, 0.0], [-0.80902, -0.5, -0.30902, 0.0], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.0, -0.5, -0.30902]], "N24": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.0, -0.5, -0.30902], [-0.80902, 0.5, -0.30902, 0.0]], "C7": [[-0.5, 0.5, 0.5, -0.5], [-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.0, 0.5, -0.30902], [-0.80902, 0.5, 0.30902, 0.0]], "N22": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.5, 0.30902, 0.0], [-0.80902, 0.5, -0.30902, 0.0]], "C17": [[-0.5, 0.30902, -0.80902, 0.0], [-0.5, -0.30902, -0.80902, 0.0], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.0, -0.5, -0.30902]], "C16": [[-0.5, 0.30902, -0.80902, 0.0], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.0, -0.5, -0.30902], [-0.80902, 0.5, -0.30902, 0.0]], "C8": [[-0.5, 0.80902, 0.0, -0.30902], [-0.5, 0.5, 0.5, -0.5], [-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.5, 0.30902, 0.0]], "C9": [[-0.5, 0.80902, 0.0, -0.30902], [-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.5, 0.30902, 0.0], [-0.80902, 0.5, -0.30902, 0.0]], "C15": [[-0.5, 0.30902, -0.80902, 0.0], [-0.5, 0.5, -0.5, 0.5], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.5, -0.30902, 0.0]], "C10": [[-0.5, 0.80902, 0.0, -0.30902], [-0.5, 0.5, -0.5, -0.5], [-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.5, -0.30902, 0.0]], "C132": [[-0.5, 0.5, -0.5, 0.5], [-0.80902, 0.30902, 0.0, 0.5], [-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.5, -0.30902, 0.0]], "C14": [[-0.5, 0.30902, -0.80902, 0.0], [-0.5, 0.5, -0.5, 0.5], [-0.80902, 0.5, -0.30902, 0.0], [-0.30902, 0.80902, -0.5, 0.0]], "C11": [[-0.5, 0.80902, 0.0, -0.30902], [-0.5, 0.5, -0.5, -0.5], [-0.80902, 0.5, -0.30902, 0.0], [-0.30902, 0.80902, -0.5, 0.0]], "C131": [[-0.5, 0.80902, 0.0, 0.30902], [-0.5, 0.5, -0.5, 0.5], [-0.80902, 0.30902, 0.0, 0.5], [-0.80902, 0.5, -0.30902, 0.0]], "C13": [[-0.5, 0.80902, 0.0, 0.30902], [-0.5, 0.5, -0.5, 0.5], [-0.80902, 0.5, -0.30902, 0.0], [-0.30902, 0.80902, -0.5, 0.0]], "N23": [[-0.5, 0.30902, -0.80902, 0.0], [-0.5, 0.5, -0.5, -0.5], [-0.80902, 0.5, -0.30902, 0.0], [-0.30902, 0.80902, -0.5, 0.0]], "C12": [[-0.5, 0.80902, 0.0, 0.30902], [-0.5, 0.80902, 0.0, -0.30902], [-0.80902, 0.5, -0.30902, 0.0], [-0.30902, 0.80902, -0.5, 0.0]]}, "bonds": [["C1", "C2"], ["C1", "C20"], ["C1", "N21"], ["C10", "C11"], ["C10", "C9"], ["C11", "C12"], ["C11", "N23"], ["C12", "C13"], ["C13", "C131"], ["C13", "C14"], ["C131", "C132"], ["C132", "C15"], ["C14", "C15"], ["C14", "N23"], ["C15", "C16"], ["C16", "C17"], ["C16", "N24"], ["C17", "C18"], ["C18", "C19"], ["C19", "C20"], ["C19", "N24"], ["C2", "C3"], ["C3", "C4"], ["C4", "C5"], ["C4", "N21"], ["C5", "C6"], ["C6", "C7"], ["C6", "N22"], ["C7", "C8"], ["C8", "C9"], ["C9", "N22"]], "rings": {"A": ["N21", "C1", "C2", "C3", "C4"], "B": ["N22", "C6", "C7", "C8", "C9"], "C": ["N23", "C11", "C12", "C13", "C14"], "D": ["N24", "C16", "C17", "C18", "C19"], "E": ["C13", "C131", "C132", "C15", "C14"]}, "axes": {"A": [[-1.0, 0.0, 0.0, 0.0], [-0.80902, -0.5, 0.30902, 0.0]], "B": [[-0.80902, 0.30902, 0.0, -0.5], [-0.80902, 0.5, 0.30902, 0.0]], "C": [[-0.80902, 0.5, -0.30902, 0.0], [-0.30902, 0.80902, -0.5, 0.0]], "D": [[-0.80902, 0.0, -0.5, 0.30902], [-0.80902, 0.0, -0.5, -0.30902]], "E": [[-0.5, 0.5, -0.5, 0.5], [-0.80902, 0.5, -0.30902, 0.0]]}};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const RC={A:'#c0392b',B:'#2471a3',C:'#1e8449',D:'#8e44ad',E:'#d68910'};
+const ringOf={};for(const r of ['A','B','C','D','E'])for(const a of D.rings[r])if(!ringOf[a])ringOf[a]=r;
+const names=Object.keys(D.atoms);
+const cen={};names.forEach(n=>{cen[n]=[0,1,2,3].map(i=>D.atoms[n].reduce((s,v)=>s+v[i],0)/4);});
+const G=[0,1,2,3].map(i=>names.reduce((s,n)=>s+cen[n][i],0)/names.length);
+let th=0,yaw=0.4,pitch=0.3,drag=null,last=null;
+function p4(v){let x=v[0]-G[0],y=v[1]-G[1],z=v[2]-G[2],w=v[3]-G[3];const c=Math.cos(th),s=Math.sin(th);
+ let x2=c*x-s*w,w2=s*x+c*w;let y2=Math.cos(th*0.6)*y-Math.sin(th*0.6)*z,z2=Math.sin(th*0.6)*y+Math.cos(th*0.6)*z;
+ const k=1.6/(2.2-w2);return [x2*k,y2*k,z2*k];}
+function proj(v){const p=p4(v);let c=Math.cos(yaw),s=Math.sin(yaw);let X=c*p[0]+s*p[1],Y=-s*p[0]+c*p[1];
+ let cp=Math.cos(pitch),sp=Math.sin(pitch);let Z=cp*p[2]+sp*Y,Dp=-sp*p[2]+cp*Y;const sc=cv.width*0.78;return [cv.width/2+X*sc,cv.height/2-Z*sc,Dp];}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const P={};names.forEach(n=>P[n]=proj(cen[n]));
+ for(const [a,b] of D.bonds){ctx.beginPath();ctx.moveTo(P[a][0],P[a][1]);ctx.lineTo(P[b][0],P[b][1]);ctx.strokeStyle='rgba(80,80,80,0.55)';ctx.lineWidth=1.6;ctx.stroke();}
+ if(document.getElementById('ax').checked)for(const r of ['A','B','C','D','E']){const q=D.axes[r].map(proj);ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.lineTo(q[1][0],q[1][1]);ctx.strokeStyle=RC[r];ctx.lineWidth=4;ctx.stroke();}
+ names.slice().sort((a,b)=>P[a][2]-P[b][2]).forEach(n=>{ctx.beginPath();ctx.arc(P[n][0],P[n][1],n.startsWith('N')?8:6,0,7);
+  ctx.fillStyle=ringOf[n]?RC[ringOf[n]]:'#7d7d7d';ctx.fill();ctx.strokeStyle=n.startsWith('N')?'#000':'#fff';ctx.lineWidth=1.5;ctx.stroke();});}
+function tick(t){if(last===null)last=t;const dt=t-last;last=t;if(document.getElementById('r4').checked)th+=dt*0.00025;
+ if(document.getElementById('spin').checked&&!drag)yaw+=dt*0.0003;draw();requestAnimationFrame(tick);}
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*0.01));});
+cv.addEventListener('pointerup',()=>{drag=null;});
+requestAnimationFrame(tick);
+</script></div></body></html>
