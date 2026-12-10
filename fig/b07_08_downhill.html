@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図8-1 アンテナから反応中心へ</title>
+<meta name="claude:search" content="クロロフィル b、クロロフィル a、特別な対（反応中心）の HOMO–LUMO ギャップを並べ、励起エネルギーがギャップの小さい側へ移っていく様子を点の動きで見る動く図。ヒュッケル法で求めた値。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;gap:12px;justify-content:center;margin:8px 0;font-size:14px}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+p,li{font-size:14px;line-height:1.75}
+</style></head><body><div class="wrap">
+<h1>図8-1　アンテナから反応中心へ ― HOMO–LUMO ギャップと励起エネルギー移動 ―</h1>
+<canvas id="c" width="720" height="420"></canvas>
+<div class="ctl"><button id="go">もう一度</button></div>
+<p>チラコイド膜では、光を吸収したクロロフィルから隣のクロロフィルへ、励起エネルギーが低い側（長波長側）へ移り、最後に反応中心の特別な対に集まります（教科書の説明）。図の高さは、第7章と同じヒュッケル法で求めた HOMO–LUMO ギャップです（単位 |β|）。</p>
+<ul>
+<li>点線はクロリン（0.3519）です。環 E の C=O が加わったクロロフィル a では、ギャップが 0.3277 に小さくなります。</li>
+<li>クロロフィル a 2 分子を重ね、環 A どうしを弱い相互作用でつないだ特別な対では、ギャップがさらに 0.2985 まで小さくなります。特別な対はエネルギーのいちばん低いところです。</li>
+<li>クロロフィル b（環 B に CHO）のギャップは、原子の種類を区別しない計算では a とほとんど同じ（0.3277）です。教科書で b が a より短波長側で吸収することは、HOMO–LUMO ギャップ一つでは出てきません（本文 8.4）。</li>
+<li>図にするところだけ小数にしています。</li>
+</ul>
+<script>
+const G={"chlorin": 0.35185624069526966, "a": 0.3276980005803125, "b": 0.3276701818458605, "pair": 0.2985453137350305};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const steps=[{n:'クロロフィル b',v:G.b,x:150},{n:'クロロフィル a',v:G.a,x:340},{n:'特別な対（P680・P700）',v:G.pair,x:550}];
+const Y=v=>380-(v-0.27)*3600;
+let t0=performance.now();
+function draw(t){
+ ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.strokeStyle='#bbb';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(60,Y(G.chlorin));ctx.lineTo(680,Y(G.chlorin));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#888';ctx.font='13px sans-serif';ctx.textAlign='left';ctx.fillText('クロリン '+G.chlorin.toFixed(4),64,Y(G.chlorin)-6);
+ for(const s of steps){ctx.strokeStyle='#234';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(s.x-70,Y(s.v));ctx.lineTo(s.x+70,Y(s.v));ctx.stroke();
+  ctx.fillStyle='#222';ctx.textAlign='center';ctx.font='14px sans-serif';ctx.fillText(s.n,s.x,Y(s.v)+26);ctx.font='13px sans-serif';ctx.fillText(s.v.toFixed(4)+' |β|',s.x,Y(s.v)+44);}
+ const T=((t-t0)/1000)%6;let x,y;
+ if(T<1.5){x=steps[0].x;y=Y(steps[0].v);}else if(T<2.5){const u=T-1.5;x=steps[0].x+(steps[1].x-steps[0].x)*u;y=Y(steps[0].v)+(Y(steps[1].v)-Y(steps[0].v))*u-Math.sin(Math.PI*u)*30;}
+ else if(T<3.5){x=steps[1].x;y=Y(steps[1].v);}else if(T<4.5){const u=T-3.5;x=steps[1].x+(steps[2].x-steps[1].x)*u;y=Y(steps[1].v)+(Y(steps[2].v)-Y(steps[1].v))*u-Math.sin(Math.PI*u)*30;}
+ else{x=steps[2].x;y=Y(steps[2].v);}
+ ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(x,y-12,9,0,7);ctx.fill();
+ ctx.fillStyle='#222';ctx.textAlign='left';ctx.font='14px sans-serif';ctx.fillText('HOMO–LUMO ギャップ（|β|）　下ほど長波長側で吸収',60,28);
+ requestAnimationFrame(draw);}
+document.getElementById('go').onclick=()=>{t0=performance.now();};
+requestAnimationFrame(draw);
+</script></div></body></html>
