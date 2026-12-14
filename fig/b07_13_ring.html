@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図13-1 リボースの環が閉じ、デオキシリボースになる</title>
+<meta name="claude:search" content="カルビン回路で再生されたリボース 5-リン酸のリボースが C1'–O4' で 5 員環を閉じた形を、原子一つを正四面体一つとして立方格子に置いた動く図。C1' の向き β と α を切り替え、2' の OH を外してデオキシリボース（DNA の糖）にする。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;touch-action:none}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+.ctl button.on{background:#234;color:#fff;border-color:#234}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図13-1　リボースの環が閉じ、デオキシリボースになる</h1>
+<canvas id="c" width="720" height="640"></canvas>
+<div class="ctl">
+<button data-k="R">β（1′R）</button>
+<button data-k="S">α（1′S）</button>
+<button id="cut">2′ の OH を外す</button>
+<label><input type="checkbox" id="tet" checked> 正四面体</label>
+<label><input type="checkbox" id="spin" checked> 回して見る</label>
+</div>
+<p>カルビン回路で再生されたリボース 5-リン酸のリボースが、C1′ と O4′ の結合で 5 員環（炭素 4・酸素 1）を閉じた形です。原子一つを正四面体一つとして、立方格子に置いています（<span class="k" style="background:#555"></span>C <span class="k" style="background:#8e44ad"></span>環の O4′ <span class="k" style="background:#c0392b"></span>O <span class="k" style="background:#e67e22"></span>P）。リン酸の外側の O と H は省いています。</p>
+<ul>
+<li>結合した二つは、正四面体の頂点を一つ分け合います。C1′–O4′ が環を閉じる結合です。</li>
+<li>C2′・C3′・C4′ の向きは、教科書の D-リボースのとおり (R, S, R) に固定しています。</li>
+<li>環を閉じたところの C1′ は、β（R）の置き方も α（S）の置き方もあります。ボタンで切り替えられます。DNA・RNA の糖は β です。</li>
+<li>「2′ の OH を外す」を押すと O2′ が消え、2-デオキシリボース（DNA の糖）になります。残りの原子は動かさなくても、決めごとを満たしています。</li>
+<li>ドラッグで向きを変えられます。座標はすべて整数（12 の倍数）で、図にするところだけ小数にしています。</li>
+</ul>
+<script>
+const D={"pl": {"R": {"C2'": [[0, 0, 12], [0, 12, 0], [12, 0, 0], [12, 12, 12]], "C1'": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C3'": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "O2'": [[0, 12, 24], [0, 24, 12], [12, 12, 12], [12, 24, 24]], "C4'": [[-24, -12, 0], [-24, 0, -12], [-12, -12, -12], [-12, 0, 0]], "O3'": [[-24, 12, -24], [-24, 24, -12], [-12, 12, -12], [-12, 24, -24]], "O4'": [[-12, -24, 0], [-12, -12, -12], [0, -24, -12], [0, -12, 0]], "O1'": [[-24, -24, 12], [-24, -12, 24], [-12, -24, 24], [-12, -12, 12]], "C5'": [[-36, -12, -12], [-36, 0, -24], [-24, -12, -24], [-24, 0, -12]], "O5'": [[-48, -24, -12], [-48, -12, -24], [-36, -24, -24], [-36, -12, -12]], "P": [[-60, -36, -12], [-60, -24, -24], [-48, -36, -24], [-48, -24, -12]]}, "S": {"C2'": [[0, 0, 12], [0, 12, 0], [12, 0, 0], [12, 12, 12]], "C1'": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C3'": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "O2'": [[0, 12, 24], [0, 24, 12], [12, 12, 12], [12, 24, 24]], "C4'": [[-24, -12, 0], [-24, 0, -12], [-12, -12, -12], [-12, 0, 0]], "O3'": [[-24, 0, -12], [-24, 12, -24], [-12, 0, -24], [-12, 12, -12]], "O4'": [[-24, -24, 12], [-24, -12, 0], [-12, -24, 0], [-12, -12, 12]], "O1'": [[0, -24, -12], [0, -12, 0], [12, -24, 0], [12, -12, -12]], "C5'": [[-24, -24, -12], [-24, -12, -24], [-12, -24, -24], [-12, -12, -12]], "O5'": [[-36, -36, -12], [-36, -24, -24], [-24, -36, -24], [-24, -24, -12]], "P": [[-48, -48, -12], [-48, -36, -24], [-36, -48, -24], [-36, -36, -12]]}}, "bonds": [["C1'", "C2'"], ["C3'", "C2'"], ["O2'", "C2'"], ["C4'", "C3'"], ["O3'", "C3'"], ["O4'", "C4'"], ["O1'", "C1'"], ["C5'", "C4'"], ["O5'", "C5'"], ["P", "O5'"], ["C1'", "O4'"]]};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let cur='R',yaw=0.6,pitch=0.5,drag=null,last=null,cut=false,sep=0;
+const col=n=>n[0]==='C'?'#555':(n[0]==='P'?'#e67e22':(n==="O4'"?'#8e44ad':'#c0392b'));
+function cen(T){return [0,1,2].map(i=>T.reduce((s,v)=>s+v[i],0)/4);}
+function proj(p,C){let q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]];let c=Math.cos(yaw),s=Math.sin(yaw);let X=c*q[0]+s*q[1],Y=-s*q[0]+c*q[1];
+ let cp=Math.cos(pitch),sp=Math.sin(pitch);let Z=cp*q[2]+sp*Y,Dp=-sp*q[2]+cp*Y;const sc=cv.width/105;return [cv.width/2+X*sc,cv.height/2-Z*sc,Dp];}
+const FACES=[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const S=D.pl[cur],names=Object.keys(S);
+ const A={};names.forEach(n=>{A[n]=S[n];});
+ let all=[];names.forEach(n=>A[n].forEach(v=>all.push(v)));const C=[0,1,2].map(i=>all.reduce((s,v)=>s+v[i],0)/all.length);
+ const items=[];
+ if(document.getElementById('tet').checked)names.forEach(n=>{if(n==="O2'"&&sep>0.5)return;const P=A[n].map(v=>proj(v,C));FACES.forEach(f=>items.push({t:'f',p:f.map(i=>P[i]),c:col(n),z:(P[f[0]][2]+P[f[1]][2]+P[f[2]][2])/3}));});
+ const cc={};names.forEach(n=>cc[n]=proj(cen(A[n]),C));
+ for(const [a,b] of D.bonds){if(sep>0.5&&(a==="O2'"||b==="O2'"))continue;items.push({t:'b',a:cc[a],b:cc[b],z:(cc[a][2]+cc[b][2])/2+0.01});}
+ names.forEach(n=>{if(n==="O2'"&&sep>0.5)return;items.push({t:'a',p:cc[n],c:col(n),n:n,z:cc[n][2]+0.02});});
+ items.sort((x,y)=>x.z-y.z);
+ for(const it of items){
+  if(it.t==='f'){ctx.beginPath();ctx.moveTo(it.p[0][0],it.p[0][1]);ctx.lineTo(it.p[1][0],it.p[1][1]);ctx.lineTo(it.p[2][0],it.p[2][1]);ctx.closePath();ctx.globalAlpha=0.16;ctx.fillStyle=it.c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(60,60,60,0.25)';ctx.lineWidth=0.7;ctx.stroke();}
+  else if(it.t==='b'){ctx.beginPath();ctx.moveTo(it.a[0],it.a[1]);ctx.lineTo(it.b[0],it.b[1]);ctx.strokeStyle='#333';ctx.lineWidth=2.6;ctx.stroke();}
+  else{ctx.beginPath();ctx.arc(it.p[0],it.p[1],9,0,7);ctx.fillStyle=it.c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='#111';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText(it.n,it.p[0]+11,it.p[1]-7);}
+ }
+ ctx.fillStyle='#234';ctx.font='14px sans-serif';ctx.textAlign='left';
+ ctx.fillText((sep>0.5?'2-デオキシ-':'')+(cur==='R'?'β':'α')+'-D-'+(sep>0.5?'リボース':'リボフラノース')+' 5-リン酸'+(cur==='R'?(sep>0.5?'　DNA の糖':'　DNA・RNA の糖の向き'):''),12,22);}
+function tick(t){if(last===null)last=t;const dt=t-last;last=t;if(document.getElementById('spin').checked&&!drag)yaw+=dt*0.0004;
+ sep+= (cut?1:-1)*dt*0.0015; sep=Math.max(0,Math.min(1,sep)); draw();requestAnimationFrame(tick);}
+function go(k){cur=k;document.querySelectorAll('button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
+document.getElementById('cut').onclick=e=>{cut=!cut;e.target.classList.toggle('on',cut);e.target.textContent=cut?'2′ の OH を戻す':'2′ の OH を外す';};
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*0.01));});
+cv.addEventListener('pointerup',()=>{drag=null;});
+go('R');requestAnimationFrame(tick);
+</script></div></body></html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図14-1 クエン酸回路が炭素を CO2 に戻す</title>
+<meta name="claude:search" content="クエン酸回路を一回りする動く図。オキサロ酢酸（炭素 4）にアセチル CoA の炭素 2 が付いてクエン酸（炭素 6）になり、CO2 が二つ出て炭素 4 に戻る。入る炭素 ＋2 と出る炭素 −2 の平衡の和が 0 になることと、NADH 3・FADH2 1・GTP 1 を段ごとに足していく。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+p,li{font-size:14px;line-height:1.75}
+</style></head><body><div class="wrap">
+<h1>図14-1　クエン酸回路が炭素を CO₂ に戻す</h1>
+<canvas id="c" width="720" height="640"></canvas>
+<div class="ctl"><button id="prev">◀ 戻る</button><button id="next">進む ▶</button><label><input type="checkbox" id="auto" checked> 自動で進む</label></div>
+<p>クエン酸回路を一回りしたときの、段ごとの炭素の数です。回す回数は、反応の表から整数で探して出したものです（第14章 K8）。玉一つが炭素一つです。</p>
+<ul>
+<li>オキサロ酢酸（炭素 4）に、アセチル CoA の炭素 2 が付いてクエン酸（炭素 6）になります。</li>
+<li>イソクエン酸脱水素酵素と α-ケトグルタル酸脱水素酵素で、CO₂ が一つずつ出ていき、炭素 4 に戻ります。</li>
+<li>カルビン回路は炭素を 2 と 3 で受け渡しました。クエン酸回路では、2 が入り、1 ずつ出ていきます。</li>
+<li>下の欄は平衡の和です。入る炭素を ＋、出る炭素を − として足すと、一回りで 0 になります。NADH・FADH₂・GTP の数も足していきます。</li>
+</ul>
+<script>
+const D={"st": [{"n": "オキサロ酢酸", "c": 4, "x": "出発点（炭素 4）"}, {"n": "クエン酸", "c": 6, "x": "アセチル CoA の炭素 2 が付く（4＋2 → 6）", "in": 2}, {"n": "イソクエン酸", "c": 6, "x": "アコニターゼ：炭素の数は変わらない"}, {"n": "α-ケトグルタル酸", "c": 5, "x": "CO₂ が一つ出る（6 → 5）、NADH", "out": 1, "nadh": 1}, {"n": "スクシニル CoA", "c": 4, "x": "CO₂ がもう一つ出る（5 → 4）、NADH", "out": 1, "nadh": 1}, {"n": "コハク酸", "c": 4, "x": "GTP（ATP）が一つできる", "gtp": 1}, {"n": "フマル酸", "c": 4, "x": "FADH₂ が一つできる", "fad": 1}, {"n": "リンゴ酸", "c": 4, "x": "フマラーゼ：水が付く"}, {"n": "オキサロ酢酸", "c": 4, "x": "NADH が一つできて、出発点に戻る", "nadh": 1}], "res": {"reactions": ["クエン酸合成酵素", "アコニターゼ", "イソクエン酸脱水素酵素", "α-ケトグルタル酸脱水素酵素", "スクシニル CoA 合成酵素", "コハク酸脱水素酵素", "フマラーゼ", "リンゴ酸脱水素酵素"], "turns": [1, 1, 1, 1, 1, 1, 1, 1], "CO2": 2, "cof": {"NADH": 3, "GTP": 1, "FADH2": 1}}};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let cur=0,t0=null,acc=0;
+const N=D.st.length-1,R=200,CX=360,CY=275;
+function pos(i){const a=-Math.PI/2+2*Math.PI*i/N;return [CX+R*Math.cos(a),CY+R*Math.sin(a)];}
+function beads(x,y,n,col){for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(x-(n-1)*6.5+i*13,y,5.5,0,7);ctx.fillStyle=col;ctx.fill();}}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.strokeStyle='#ccc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.stroke();
+ let cin=0,cout=0,nadh=0,fad=0,gtp=0;
+ for(let i=1;i<=cur;i++){const s=D.st[i];cin+=s.in||0;cout+=s.out||0;nadh+=s.nadh||0;fad+=s.fad||0;gtp+=s.gtp||0;}
+ for(let i=0;i<N;i++){const s=D.st[i];const [x,y]=pos(i);const on=(i===cur%N);
+  ctx.beginPath();ctx.arc(x,y,on?56:50,0,7);ctx.fillStyle=(i<=cur||cur===N)?'#e8f0f8':'#f4f4f4';ctx.fill();ctx.strokeStyle=on?'#234':'#999';ctx.lineWidth=on?3:1.5;ctx.stroke();
+  ctx.fillStyle='#222';ctx.textAlign='center';ctx.font='bold 13px sans-serif';ctx.fillText(s.n,x,y-6);beads(x,y+16,s.c,'#555');}
+ const [ax,ay]=pos(1);ctx.fillStyle='#27ae60';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+ if(cur>=1){ctx.fillText('＋ アセチル CoA（炭素 2）',ax+40,ay-62);}
+ ctx.fillStyle='#c0392b';
+ if(cur>=3){const [x,y]=pos(3);ctx.fillText('− CO₂',x+90,y+4);} if(cur>=4){const [x,y]=pos(4);ctx.fillText('− CO₂',x+90,y+4);}
+ const s=D.st[cur];ctx.fillStyle='#234';ctx.textAlign='center';ctx.font='15px sans-serif';ctx.fillText(s.x,CX,CY);
+ ctx.fillStyle='#f6f3ea';ctx.fillRect(20,560,680,64);ctx.fillStyle='#222';ctx.textAlign='left';ctx.font='15px sans-serif';
+ ctx.fillText('平衡の和：入る ＋'+cin+'　出る −'+cout+'　和 '+(cin-cout),36,586);
+ ctx.fillText('NADH '+nadh+'　FADH₂ '+fad+'　GTP '+gtp,36,612);}
+function go(i){cur=(i+N+1)%(N+1);acc=0;}
+document.getElementById('next').onclick=()=>go(cur+1);document.getElementById('prev').onclick=()=>go(cur-1);
+function tick(t){if(t0===null)t0=t;acc+=t-t0;t0=t;if(document.getElementById('auto').checked&&acc>2200)go(cur+1);draw();requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+</script></div></body></html>

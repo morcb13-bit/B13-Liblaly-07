@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図11-1 2 を渡し、3 をつなぐ</title>
+<meta name="claude:search" content="カルビン回路の再生の段で炭素の数が変わる四つの反応を、炭素を玉で並べて一つずつ見せる動く図。アルドラーゼが DHAP の 3 炭素をつなぎ、トランスケトラーゼがケトースの頭の 2 炭素を G3P に渡す。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+.ctl button.on{background:#234;color:#fff;border-color:#234}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:6px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図11-1　2 を渡し、3 をつなぐ</h1>
+<canvas id="c" width="720" height="420"></canvas>
+<div class="ctl"><button data-i="0">1</button><button data-i="1">2</button><button data-i="2">3</button><button data-i="3">4</button>
+<label><input type="checkbox" id="auto" checked> 自動で進む</label></div>
+<p>カルビン回路の再生の段で、炭素の数が変わる四つの反応です。炭素一つを玉一つで描いています（<span class="k" style="background:#2e6fb7"></span>G3P の側から来た炭素 <span class="k" style="background:#27ae60"></span>DHAP から来た炭素 <span class="k" style="background:#e67e22"></span>トランスケトラーゼが渡す 2）。</p>
+<ul>
+<li>アルドラーゼは、DHAP の 3 個を相手の頭につなぎます（3＋3 → 6、4＋3 → 7）。</li>
+<li>トランスケトラーゼは、ケトースの頭の 2 個を外して G3P に渡します（6＋3 → 4＋5、7＋3 → 5＋5）。</li>
+<li>どの反応でも、左の玉の数の和と右の玉の数の和は同じです。炭素を動かすのは、この二つの酵素だけです。</li>
+</ul>
+<script>
+const S=[{"t": "アルドラーゼ：3 をつなぐ", "l": [["G3P", "bbb"], ["DHAP", "ggg"]], "r": [["FBP（6）", "gggbbb"]], "k": "3＋3 → 6"}, {"t": "トランスケトラーゼ：2 を渡す", "l": [["F6P", "oogbbb"], ["G3P", "bbb"]], "r": [["E4P（4）", "gbbb"], ["Xu5P（5）", "oobbb"]], "k": "6＋3 → 4＋5（F6P の頭の 2 が G3P へ）"}, {"t": "アルドラーゼ：3 をつなぐ", "l": [["E4P", "gbbb"], ["DHAP", "ggg"]], "r": [["SBP（7）", "ggggbbb"]], "k": "4＋3 → 7"}, {"t": "トランスケトラーゼ：2 を渡す", "l": [["S7P", "ooggbbb"], ["G3P", "bbb"]], "r": [["R5P（5）", "ggbbb"], ["Xu5P（5）", "oobbb"]], "k": "7＋3 → 5＋5（S7P の頭の 2 が G3P へ）"}];
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let cur=0,t0=null,ph=0;
+const COL={b:'#2e6fb7',g:'#27ae60',o:'#e67e22'};
+function row(x,y,name,s,alpha){ctx.globalAlpha=alpha;ctx.fillStyle='#222';ctx.font='14px sans-serif';ctx.textAlign='left';ctx.fillText(name,x,y-18);
+ for(let i=0;i<s.length;i++){ctx.beginPath();ctx.arc(x+12+i*28,y,11,0,7);ctx.fillStyle=COL[s[i]];ctx.fill();if(i)ctx.strokeStyle='#555',ctx.lineWidth=2,ctx.beginPath(),ctx.moveTo(x+12+(i-1)*28+11,y),ctx.lineTo(x+12+i*28-11,y),ctx.stroke();}
+ ctx.globalAlpha=1;}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const s=S[cur];
+ ctx.fillStyle='#234';ctx.font='bold 17px sans-serif';ctx.textAlign='left';ctx.fillText((cur+1)+'. '+s.t,20,34);
+ ctx.font='15px sans-serif';ctx.fillText(s.k,20,62);
+ const a=Math.min(1,ph*1.5),b=Math.max(0,Math.min(1,(ph-0.45)*2));
+ s.l.forEach((m,i)=>row(30,130+i*100,m[0],m[1],1-0.6*b));
+ ctx.fillStyle='#888';ctx.font='32px sans-serif';ctx.fillText('→',350,190);
+ s.r.forEach((m,i)=>row(420,130+i*100,m[0],m[1],b));
+ const n=s.l.reduce((u,m)=>u+m[1].length,0),r=s.r.reduce((u,m)=>u+m[1].length,0);
+ ctx.fillStyle='#444';ctx.font='14px sans-serif';ctx.fillText('左の炭素 '+n+'　右の炭素 '+(b>0.99?r:'…'),20,400);}
+function go(i){cur=i;ph=0;document.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));}
+document.querySelectorAll('button').forEach(x=>x.onclick=()=>go(+x.dataset.i));
+function tick(t){if(t0===null)t0=t;const dt=t-t0;t0=t;ph+=dt/2500;if(ph>1.6&&document.getElementById('auto').checked)go((cur+1)%4);if(ph>1.6)ph=1.6;draw();requestAnimationFrame(tick);}
+go(0);requestAnimationFrame(tick);
+</script></div></body></html>
