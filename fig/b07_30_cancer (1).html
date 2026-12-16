@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図30-1 細胞分裂の歯止めが外れる</title>
+<meta name="claude:search" content="細胞周期（G1・S・G2・M）の輪と止まる状態 G0 を描き、RB・p53・テロメラーゼの 3 つのスイッチで止まる遷移を消していく図。テロメアは分裂ごとに 50 塩基短くなる。止まる遷移が全部消えると細胞は輪を回り続ける。がん、がん抑制遺伝子、テロメアの教材。">
+<style>
+html{color-scheme:light}body{margin:0;background:#f6f4ee;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:6px 0 10px}
+svg{width:100%;height:auto;background:#fffdf8;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}button{font-size:14px;padding:4px 10px}button.on{background:#335;color:#fff}
+.stat{font-family:monospace;font-size:13px;margin:4px 0;white-space:pre-wrap}.ex{font-size:14px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>図30-1 細胞分裂の歯止めが外れる ― 止まる遷移を消していく</h1>
+<svg id="sv" viewBox="0 0 720 420"></svg>
+<div class="ctl">歯止め：<button id="rb" class="on">RB 働く</button><button id="p53" class="on">p53 働く</button><button id="te" class="on">テロメラーゼ なし</button></div>
+<div class="ctl">環境：<button id="sg">合図 なし</button><button id="dm" class="on">損傷 あり</button>
+ <button id="bp">▶ 回す</button><button id="b0">最初から</button></div>
+<div class="stat" id="st"></div>
+<div class="ex">
+<p>細胞周期を G1 → S → G2 → M → G1 の輪で描き、M を出るたびに分裂 1 回と数えます。テロメアは初め 10,000 塩基で、分裂ごとに 50 塩基短くなります（第27章）。G1 で、三つの止まる遷移を順に調べます。RB は増殖の合図が無ければ G0 に移します。p53 は損傷があるか、テロメアが 7,500 塩基より短ければ G0 に移します。テロメアが 5,000 塩基より短くなると、染色体どうしがつながる危機で細胞は死にます。テロメラーゼが働くと、テロメアは減った分だけ戻ります。</p>
+<p>止まる条件がそろった環境（合図なし・損傷あり）で輪を回り続けるのは、RB と p53 が両方壊れ、テロメラーゼが働く 1 通りだけです。どれか一つを戻すと、細胞は止まるか死にます。</p>
+</div></div>
+<script>
+{
+const sv=document.getElementById('sv'), NS='http://www.w3.org/2000/svg';
+const T0=10000, LOSS=50, SEN=7500, CRISIS=5000;
+let rb=true,p53=true,tert=false,signal=false,damage=true,timer=null;
+let phase=0, tel=T0, n=0, stopped=null;
+const PH=['G1','S','G2','M'];
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;sv.appendChild(e);return e;}
+function reset(){phase=0;tel=T0;n=0;stopped=null;draw();}
+function step(){
+  if(stopped) return;
+  if(phase==0){
+    if(rb && !signal){stopped='G0（RB：合図なし）';draw();return;}
+    if(p53 && (damage || tel<SEN)){stopped='G0（p53：'+(damage?'損傷':'テロメアが短い')+'）';draw();return;}
+    if(tel<CRISIS){stopped='死（危機：テロメアが尽きる）';draw();return;}
+  }
+  phase=(phase+1)%4;
+  if(phase==0){n++; tel=tel-LOSS+(tert?LOSS:0);}
+  draw();
+}
+function draw(){
+  sv.innerHTML='';
+  const cx=300,cy=215,R=125;
+  el('circle',{cx,cy,r:R,fill:'none',stroke:'#cbd5e0','stroke-width':14});
+  PH.forEach((p,i)=>{const a=-Math.PI/2+i*Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    el('circle',{cx:x,cy:y,r:30,fill:(!stopped&&i==phase)?'#335':'#fff',stroke:'#335','stroke-width':2});
+    el('text',{x:x-11,y:y+6,'font-size':17,fill:(!stopped&&i==phase)?'#fff':'#335'},p);});
+  // G0 と死
+  const gx=cx-R-150, gy=cy-R+10;
+  el('circle',{cx:gx+20,cy:gy+20,r:30,fill:stopped&&stopped.startsWith('G0')?'#3b7a4a':'#eef4ee',stroke:'#3b7a4a','stroke-width':2});
+  el('text',{x:gx+6,y:gy+27,'font-size':17,fill:stopped&&stopped.startsWith('G0')?'#fff':'#3b7a4a'},'G0');
+  el('circle',{cx:gx+20,cy:gy+130,r:30,fill:stopped&&stopped.startsWith('死')?'#555':'#eee',stroke:'#555','stroke-width':2});
+  el('text',{x:gx+12,y:gy+137,'font-size':17,fill:stopped&&stopped.startsWith('死')?'#fff':'#555'},'死');
+  // G1 から出る止まる遷移
+  const g1x=cx, g1y=cy-R;
+  const arrows=[['RB',rb,gx+50,gy+12,'合図なし'],['p53',p53,gx+50,gy+30,'損傷・短いテロメア'],['危機',!tert,gx+46,gy+120,'テロメアが尽きる']];
+  arrows.forEach(([nm,on,x2,y2,lab],i)=>{
+    el('line',{x1:g1x-28,y1:g1y+(i-1)*8,x2,y2,stroke:on?'#c8453a':'#ddd','stroke-width':on?3:2,'stroke-dasharray':on?'':'5 5'});
+    el('text',{x:(g1x+x2)/2-40,y:(g1y+y2)/2+(i==2?18:-6)+(i-1)*10,'font-size':12,fill:on?'#a33':'#aaa'},nm+(on?'':'（消えた）'));
+  });
+  // テロメアの目盛り
+  const bx=490,by=60,bw=200;
+  el('text',{x:bx,y:by-14,'font-size':14},'テロメア '+tel+' 塩基');
+  el('rect',{x:bx,y:by,width:bw,height:22,fill:'#eee',stroke:'#999'});
+  el('rect',{x:bx,y:by,width:bw*Math.max(0,tel)/T0,height:22,fill:tert?'#5aa05a':'#d8b030'});
+  [[SEN,'p53 の下限 7,500'],[CRISIS,'危機 5,000']].forEach(([v,l],i)=>{const x=bx+bw*v/T0;
+    el('line',{x1:x,y1:by-4,x2:x,y2:by+26,stroke:'#a33','stroke-width':2});el('text',{x:x-40,y:by+44+i*16,'font-size':11,fill:'#a33'},l);});
+  el('text',{x:bx,y:170,'font-size':30},n+' 回');
+  el('text',{x:bx,y:195,'font-size':13,fill:'#555'},'分裂した回数');
+  el('text',{x:bx,y:250,'font-size':12,fill:stopped?'#a33':'#335'},stopped?('止まった：'+stopped):'回っている');
+  document.getElementById('st').textContent=`RB ${rb?'働く':'壊れた'}・p53 ${p53?'働く':'壊れた'}・テロメラーゼ ${tert?'働く':'なし'}｜合図 ${signal?'あり':'なし'}・損傷 ${damage?'あり':'なし'}｜分裂 ${n} 回`;
+}
+function tog(id,get,set,lab){const b=document.getElementById(id);b.onclick=()=>{set(!get());b.textContent=lab(get());b.className=(id=='te'?!get():get())?'on':'';reset();};}
+tog('rb',()=>rb,v=>rb=v,v=>'RB '+(v?'働く':'壊れた'));
+tog('p53',()=>p53,v=>p53=v,v=>'p53 '+(v?'働く':'壊れた'));
+tog('te',()=>tert,v=>tert=v,v=>'テロメラーゼ '+(v?'働く':'なし'));
+tog('sg',()=>signal,v=>signal=v,v=>'合図 '+(v?'あり':'なし'));
+tog('dm',()=>damage,v=>damage=v,v=>'損傷 '+(v?'あり':'なし'));
+document.getElementById('bp').onclick=()=>{if(timer){clearInterval(timer);timer=null;}else timer=setInterval(()=>{for(let i=0;i<4;i++)step();},60);};
+document.getElementById('b0').onclick=()=>{clearInterval(timer);timer=null;reset();};
+reset();
+}
+</script></body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図22-1 硤合反応で右と左の偏りが増える</title>
+<meta name="claude:search" content="不斉自己触媒（硤合反応）と非線形効果（Kagan）を整数のオートマトンで見せる動く図。R と S の触媒の数を、組んで働かなくなる対・自分と同じ向きを写す自己触媒・触媒なしの反応の三つの操作で一回りずつ進め、ごくわずかな偏りが片方だけにまで増える様子を帯とグラフで描く。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+select{font-size:14px;padding:4px}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図22-1　硤合反応で右と左の偏りが増える</h1>
+<canvas id="c" width="720" height="560"></canvas>
+<div class="ctl">
+<label><input type="checkbox" id="pair" checked> ① 組む（R と S の対は働かない）</label>
+<label><input type="checkbox" id="copy" checked> ② 写す（同じ向きを k 個）</label>
+</div>
+<div class="ctl">
+<label>③ 触媒なしの反応 b <select id="b"></select></label>
+<button id="go">一回り進める</button><button id="auto">自動</button><button id="reset">はじめから</button>
+</div>
+<p>R と S は生成物のアルコールの右型と左型の数で、生成物はそのまま触媒になります。はじめは R＝1,000,000・S＝999,999 で、偏りはほぼ 0 です（<span class="k" style="background:#c0392b"></span>R の余り <span class="k" style="background:#bbb"></span>R と S が組んだ対 <span class="k" style="background:#2e6fb7"></span>S の余り）。</p>
+<ul>
+<li>① 組む：R と S は一つずつ組になり、その組は触媒として働きません（Kagan の非線形効果）。</li>
+<li>② 写す：組から余った側の一つが、自分と同じ向きの生成物を k＝99 個作ります（硤合反応の自己触媒）。</li>
+<li>③ 触媒なし：触媒がなくても、R と S が b 個ずつできます。</li>
+<li>① と ② がそろうと、偏りは一回りごとに 100 倍になり、5 回りで ee が 99.5% を超えます。① を外すと ee は変わらず、② の向きを外すと ee は下がります。</li>
+<li>計算は整数の足し算と掛け算だけです。ee の値は、表示のためだけに小数にしています。</li>
+</ul>
+<script>
+const D={"R0": 1000000, "S0": 999999, "k": 99, "bmax": 98999900};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const bsel=document.getElementById('b');
+const BS=[0n,BigInt(D.bmax)/1000n,BigInt(D.bmax)/10n,BigInt(D.bmax),BigInt(D.bmax)+1n];
+BS.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.toLocaleString()+(i===3?'（増える最大）':i===4?'（増えない）':'');bsel.appendChild(o);});
+let R,S,hist,timer=null;
+function reset(){R=BigInt(D.R0);S=BigInt(D.S0);hist=[[R,S]];draw();}
+function step(){const k=BigInt(D.k),b=BS[+bsel.value],pair=document.getElementById('pair').checked,copy=document.getElementById('copy').checked;
+ if(pair){const e=R>=S?R-S:S-R;if(copy){if(R>=S)R+=k*e;else S+=k*e;}else{R+=k*e;S+=k*e;}}
+ else{if(copy){R+=k*R;S+=k*S;}else{const t=R+S;R+=k*t;S+=k*t;}}
+ R+=b;S+=b;hist.push([R,S]);draw();}
+function ee(r,s){const d=r>=s?r-s:s-r,t=r+s;return Number(d*1000000000n/t)/1e7;}   /* 表示だけ：%（小数）*/
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.fillStyle='#234';ctx.font='15px sans-serif';ctx.textAlign='left';
+ ctx.fillText('回り '+(hist.length-1)+'　R '+R.toLocaleString()+'　S '+S.toLocaleString(),14,26);
+ const e=ee(R,S);ctx.font='22px sans-serif';ctx.fillStyle=e>=99.5?'#c0392b':'#234';
+ ctx.fillText('ee '+(e<0.001&&e>0?e.toExponential(1):e.toFixed(e<1?4:2))+' %',14,60);
+ // 帯：組んだ対と余り
+ const x0=14,w=cv.width-28,y=80,h=46,t=R+S,m=R<S?R:S;
+ const fr=v=>Number(v*100000n/t)/100000;
+ const wp=w*fr(2n*m),wr=w*fr(R-m),ws=w*fr(S-m);
+ ctx.fillStyle='#c0392b';ctx.fillRect(x0,y,wr,h);ctx.fillStyle='#bbb';ctx.fillRect(x0+wr,y,wp,h);ctx.fillStyle='#2e6fb7';ctx.fillRect(x0+wr+wp,y,ws,h);
+ ctx.strokeStyle='#999';ctx.strokeRect(x0,y,w,h);
+ ctx.fillStyle='#555';ctx.font='12px sans-serif';ctx.fillText('R の余り（働く）',x0,y+h+16);ctx.textAlign='right';ctx.fillText('S の余り（働く）',x0+w,y+h+16);
+ ctx.textAlign='center';ctx.fillText('灰色：組んだ対（働かない） '+(Number(2n*m*1000n/t)/10).toFixed(1)+'%',x0+w/2,y+h+16);
+ // グラフ：ee の推移（縦は 0〜100%、横は回り）
+ const gx=60,gy=190,gw=cv.width-90,gh=320,N=Math.max(8,hist.length-1);
+ ctx.strokeStyle='#ccc';ctx.lineWidth=1;ctx.textAlign='right';ctx.fillStyle='#666';
+ for(const p of [0,25,50,75,99.5,100]){const yy=gy+gh-gh*p/100;ctx.beginPath();ctx.moveTo(gx,yy);ctx.lineTo(gx+gw,yy);ctx.stroke();if(p!==100)ctx.fillText(p+'%',gx-6,yy+4);}
+ ctx.textAlign='center';for(let i=0;i<=N;i++){ctx.fillText(i,gx+gw*i/N,gy+gh+16);}ctx.fillText('回り',gx+gw/2,gy+gh+32);
+ ctx.strokeStyle='#c0392b';ctx.lineWidth=2.5;ctx.beginPath();
+ hist.forEach(([r,s],i)=>{const xx=gx+gw*i/N,yy=gy+gh-gh*ee(r,s)/100;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();
+ hist.forEach(([r,s],i)=>{const xx=gx+gw*i/N,yy=gy+gh-gh*ee(r,s)/100;ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(xx,yy,4,0,7);ctx.fill();});
+ ctx.textAlign='left';ctx.fillStyle='#234';ctx.font='13px sans-serif';ctx.fillText('ee の推移',gx,gy-8);}
+document.getElementById('go').onclick=()=>{if(hist.length<=12)step();};
+document.getElementById('reset').onclick=()=>{if(timer){clearInterval(timer);timer=null;}reset();};
+document.getElementById('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;return;}reset();timer=setInterval(()=>{if(hist.length>8){clearInterval(timer);timer=null;return;}step();},900);};
+['pair','copy'].forEach(id=>document.getElementById(id).onchange=reset);bsel.onchange=reset;
+reset();document.getElementById('auto').click();
+</script></div></body></html>

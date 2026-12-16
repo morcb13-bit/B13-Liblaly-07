@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図20-1 リボソームが mRNA を読み、鎖が伸びる</title>
+<meta name="claude:search" content="翻訳。リボソームが mRNA を 3 塩基ずつ読み、遺伝暗号表でアミノ酸を選んでペプチド鎖を一つずつ伸ばす様子と、終わりの印で止まる様子を見せる動く図。フェニルアラニンとセリンのジペプチドを、原子一つを正四面体一つとした立方格子に置き、二つの Cα の L 型・D 型を切り替える。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;touch-action:none}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+.ctl button.on{background:#234;color:#fff;border-color:#234}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図20-1　リボソームが mRNA を読み、鎖が伸びる</h1>
+<canvas id="c" width="720" height="700"></canvas>
+<div class="ctl">
+<button data-r="a">mRNA UUU UAU UGG</button><button data-r="b">UUU UAA UGG（終わりの印）</button>
+</div>
+<div class="ctl">
+<button data-s="SS">L-L（教科書）</button><button data-s="SR">L-D</button><button data-s="RS">D-L</button><button data-s="RR">D-D</button>
+<label><input type="checkbox" id="tet" checked> 正四面体</label>
+<label><input type="checkbox" id="spin" checked> 回して見る</label>
+</div>
+<p>上の帯は翻訳です。リボソーム（枠）が mRNA を 5′→3′ の向きに 3 塩基ずつ読み、遺伝暗号表（第5章）でアミノ酸を選び、鎖を一つずつ伸ばします。下の立体は、フェニルアラニンとセリンをペプチド結合でつないだジペプチドで、原子一つを正四面体一つとして立方格子に置いています（<span class="k" style="background:#c0392b"></span>フェニルアラニン <span class="k" style="background:#2e6fb7"></span>セリン）。</p>
+<ul>
+<li>UUU UAU UGG は Phe-Tyr-Trp になります。2 番目を UAA（終わりの印）に替えると、鎖は Phe で止まります。</li>
+<li>ペプチド結合ができるたびに H₂O が一つ抜けます。2 つ目からは、一歩ごとに GTP を二つ（EF-Tu・EF-G）使います。</li>
+<li>二つの Cα の向きは、L-L（教科書）・L-D・D-L・D-D のどれも決めごとを満たして置けます。L 型を選んでいるのは酵素です。</li>
+<li>ベンゼン環は第1章の帯の座標そのままで、二重線は辺を一本分け合う結合です。C=O は単結合で置いているので、ペプチド結合の平面は描いていません。</li>
+<li>ドラッグで向きを変えられます。座標はすべて整数（12 の倍数）で、図にするところだけ小数にしています。</li>
+</ul>
+<script>
+const D={"pl": {"SS": {"C1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "C3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "Cb": [[-12, -12, -12], [-12, 0, -24], [0, -12, -24], [0, 0, -12]], "Ca": [[-24, -24, -12], [-24, -12, -24], [-12, -24, -24], [-12, -12, -12]], "N": [[-36, -36, -12], [-36, -24, -24], [-24, -36, -24], [-24, -24, -12]], "Cc": [[-24, -36, -24], [-24, -24, -36], [-12, -36, -36], [-12, -24, -24]], "O1": [[-36, -36, -36], [-36, -24, -48], [-24, -36, -48], [-24, -24, -36]], "N2": [[-36, -24, -48], [-36, -12, -36], [-24, -24, -36], [-24, -12, -48]], "Ca2": [[-48, -12, -48], [-48, 0, -36], [-36, -12, -36], [-36, 0, -48]], "Cb2": [[-60, -24, -48], [-60, -12, -60], [-48, -24, -60], [-48, -12, -48]], "Og2": [[-72, -36, -48], [-72, -24, -60], [-60, -36, -60], [-60, -24, -48]], "Cc2": [[-60, -12, -36], [-60, 0, -24], [-48, -12, -24], [-48, 0, -36]], "O3": [[-72, -24, -36], [-72, -12, -24], [-60, -24, -24], [-60, -12, -36]], "O4": [[-72, -12, -48], [-72, 0, -36], [-60, -12, -36], [-60, 0, -48]]}, "SR": {"C1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "C3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "Cb": [[-12, -12, -12], [-12, 0, -24], [0, -12, -24], [0, 0, -12]], "Ca": [[-24, -24, -12], [-24, -12, -24], [-12, -24, -24], [-12, -12, -12]], "N": [[-36, -36, -12], [-36, -24, -24], [-24, -36, -24], [-24, -24, -12]], "Cc": [[-24, -36, -24], [-24, -24, -36], [-12, -36, -36], [-12, -24, -24]], "O1": [[-36, -36, -36], [-36, -24, -48], [-24, -36, -48], [-24, -24, -36]], "N2": [[-36, -24, -48], [-36, -12, -36], [-24, -24, -36], [-24, -12, -48]], "Ca2": [[-48, -12, -48], [-48, 0, -36], [-36, -12, -36], [-36, 0, -48]], "Cb2": [[-60, -24, -48], [-60, -12, -60], [-48, -24, -60], [-48, -12, -48]], "Og2": [[-72, -36, -48], [-72, -24, -60], [-60, -36, -60], [-60, -24, -48]], "Cc2": [[-48, 0, -60], [-48, 12, -48], [-36, 0, -48], [-36, 12, -60]], "O3": [[-60, 0, -72], [-60, 12, -60], [-48, 0, -60], [-48, 12, -72]], "O4": [[-60, 0, -48], [-60, 12, -36], [-48, 0, -36], [-48, 12, -48]]}, "RS": {"C1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "C3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "Cb": [[-12, -12, -12], [-12, 0, -24], [0, -12, -24], [0, 0, -12]], "Ca": [[-24, -24, -12], [-24, -12, -24], [-12, -24, -24], [-12, -12, -12]], "N": [[-36, -36, -12], [-36, -24, -24], [-24, -36, -24], [-24, -24, -12]], "Cc": [[-36, -24, -24], [-36, -12, -36], [-24, -24, -36], [-24, -12, -24]], "O1": [[-48, -24, -36], [-48, -12, -48], [-36, -24, -48], [-36, -12, -36]], "N2": [[-48, -12, -48], [-48, 0, -36], [-36, -12, -36], [-36, 0, -48]], "Ca2": [[-60, -12, -36], [-60, 0, -24], [-48, -12, -24], [-48, 0, -36]], "Cb2": [[-72, -24, -36], [-72, -12, -48], [-60, -24, -48], [-60, -12, -36]], "Og2": [[-84, -36, -36], [-84, -24, -48], [-72, -36, -48], [-72, -24, -36]], "Cc2": [[-60, -24, -24], [-60, -12, -12], [-48, -24, -12], [-48, -12, -24]], "O3": [[-72, -36, -24], [-72, -24, -12], [-60, -36, -12], [-60, -24, -24]], "O4": [[-72, -24, -12], [-72, -12, 0], [-60, -24, 0], [-60, -12, -12]]}, "RR": {"C1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "C3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "Cb": [[-12, -12, -12], [-12, 0, -24], [0, -12, -24], [0, 0, -12]], "Ca": [[-24, -24, -12], [-24, -12, -24], [-12, -24, -24], [-12, -12, -12]], "N": [[-36, -36, -12], [-36, -24, -24], [-24, -36, -24], [-24, -24, -12]], "Cc": [[-36, -24, -24], [-36, -12, -36], [-24, -24, -36], [-24, -12, -24]], "O1": [[-48, -24, -36], [-48, -12, -48], [-36, -24, -48], [-36, -12, -36]], "N2": [[-48, -12, -48], [-48, 0, -36], [-36, -12, -36], [-36, 0, -48]], "Ca2": [[-60, -12, -36], [-60, 0, -24], [-48, -12, -24], [-48, 0, -36]], "Cb2": [[-72, -24, -36], [-72, -12, -48], [-60, -24, -48], [-60, -12, -36]], "Og2": [[-84, -36, -36], [-84, -24, -48], [-72, -36, -48], [-72, -24, -36]], "Cc2": [[-72, -12, -24], [-72, 0, -12], [-60, -12, -12], [-60, 0, -24]], "O3": [[-84, -24, -24], [-84, -12, -12], [-72, -24, -12], [-72, -12, -24]], "O4": [[-84, -12, -36], [-84, 0, -24], [-72, -12, -24], [-72, 0, -36]]}}, "bd": [["C1", "C2", 2], ["C2", "C3", 2], ["C3", "C4", 2], ["C4", "C5", 2], ["C5", "C6", 2], ["C6", "C1", 2], ["Cb", "C1", 1], ["Ca", "Cb", 1], ["N", "Ca", 1], ["Cc", "Ca", 1], ["O1", "Cc", 1], ["N2", "Cc", 1], ["Ca2", "N2", 1], ["Cb2", "Ca2", 1], ["Og2", "Cb2", 1], ["Cc2", "Ca2", 1], ["O3", "Cc2", 1], ["O4", "Cc2", 1]], "kind": {"C1": "phe", "C2": "phe", "C3": "phe", "C4": "phe", "C5": "phe", "C6": "phe", "Cb": "phe", "Ca": "phe", "N": "phe", "Cc": "phe", "O1": "phe", "N2": "ser", "Ca2": "ser", "Cb2": "ser", "Og2": "ser", "Cc2": "ser", "O3": "ser", "O4": "ser"}, "nm": {"N2": "N", "Ca2": "C\u03b1", "Cb2": "C\u03b2", "Og2": "O\u03b3", "Cc2": "C", "O3": "O", "O4": "O", "Ca": "C\u03b1", "Cb": "C\u03b2", "Cc": "C", "O1": "O"}, "code": {"UUU": "F", "UUC": "F", "UUA": "L", "UUG": "L", "UCU": "S", "UCC": "S", "UCA": "S", "UCG": "S", "UAU": "Y", "UAC": "Y", "UAA": "*", "UAG": "*", "UGU": "C", "UGC": "C", "UGA": "*", "UGG": "W", "CUU": "L", "CUC": "L", "CUA": "L", "CUG": "L", "CCU": "P", "CCC": "P", "CCA": "P", "CCG": "P", "CAU": "H", "CAC": "H", "CAA": "Q", "CAG": "Q", "CGU": "R", "CGC": "R", "CGA": "R", "CGG": "R", "AUU": "I", "AUC": "I", "AUA": "I", "AUG": "M", "ACU": "T", "ACC": "T", "ACA": "T", "ACG": "T", "AAU": "N", "AAC": "N", "AAA": "K", "AAG": "K", "AGU": "S", "AGC": "S", "AGA": "R", "AGG": "R", "GUU": "V", "GUC": "V", "GUA": "V", "GUG": "V", "GCU": "A", "GCC": "A", "GCA": "A", "GCG": "A", "GAU": "D", "GAC": "D", "GAA": "E", "GAG": "E", "GGU": "G", "GGC": "G", "GGA": "G", "GGG": "G"}, "mrna": {"a": "UUUUAUUGG", "b": "UUUUAAUGG"}, "n3": {"F": "Phe", "Y": "Tyr", "W": "Trp"}};
+const LB={SS:'L-L（教科書）',SR:'L-D',RS:'D-L',RR:'D-D'};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let st='SS',mr='a',k=0,acc=0,yaw=0.6,pitch=0.5,drag=null,last=null;
+const KC={phe:'#c0392b',ser:'#2e6fb7'};
+const col=n=>KC[D.kind[n]];
+const lab=n=>D.nm[n]||n;
+function cen(T){return [0,1,2].map(i=>T.reduce((s,v)=>s+v[i],0)/4);}
+function proj(p,C){let q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]];let c=Math.cos(yaw),s=Math.sin(yaw);let X=c*q[0]+s*q[1],Y=-s*q[0]+c*q[1];
+ let cp=Math.cos(pitch),sp=Math.sin(pitch);let Z=cp*q[2]+sp*Y,Dp=-sp*q[2]+cp*Y;const sc=cv.width/170;return [cv.width/2+X*sc,440-Z*sc,Dp];}
+const FACES=[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+function read(m){const out=[];for(let p=0;p+3<=m.length;p+=3){const a=D.code[m.slice(p,p+3)];if(a==='*')return {out,stopAt:p/3};out.push(a);}return {out,stopAt:-1};}
+function strip(){const m=D.mrna[mr],R=read(m),n=m.length/3,w=72,x0=cv.width/2-n*w/2,y0=78;
+ const steps=R.stopAt<0?n:R.stopAt+1,cur=k%(steps+1);
+ ctx.textAlign='center';ctx.font='12px sans-serif';ctx.fillStyle='#555';ctx.fillText('mRNA　5′',x0-40,y0+5);ctx.fillText('3′',x0+n*w+14,y0+5);
+ for(let i=0;i<n;i++){const x=x0+i*w,c=m.slice(3*i,3*i+3),a=D.code[c];
+  ctx.fillStyle=a==='*'?'#fdecea':'#f3f3f3';ctx.fillRect(x+3,y0-14,w-6,26);ctx.fillStyle='#234';ctx.font='16px monospace';ctx.fillText(c,x+w/2,y0+5);}
+ if(cur>0){const i=cur-1,x=x0+i*w;ctx.strokeStyle='#27ae60';ctx.lineWidth=3;ctx.strokeRect(x,y0-26,w,50);
+  ctx.fillStyle='#27ae60';ctx.font='12px sans-serif';ctx.fillText('リボソーム',x+w/2,y0-32);}
+ const made=R.out.slice(0,Math.min(cur,R.out.length));
+ ctx.font='13px sans-serif';ctx.fillStyle='#555';ctx.textAlign='left';ctx.fillText('鎖（N 末端 →）',x0-90,y0+68);
+ made.forEach((a,i)=>{const x=x0+i*78;ctx.fillStyle=i===made.length-1?'#27ae60':'#c0392b';ctx.beginPath();ctx.arc(x+30,y0+64,22,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillText(D.n3[a],x+30,y0+69);
+  if(i>0){ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-26,y0+64);ctx.lineTo(x+8,y0+64);ctx.stroke();}});
+ ctx.fillStyle='#234';ctx.textAlign='left';ctx.font='13px sans-serif';
+ let msg='読む前';if(cur>0){const c=m.slice(3*(cur-1),3*cur),a=D.code[c];msg=a==='*'?c+' は終わりの印：鎖が離れる（Trp は入らない）':c+' → '+D.n3[a]+(cur>1?'　ペプチド結合（H₂O が一つ抜ける、GTP 2）':'　開始の席');}
+ ctx.fillText('段 '+cur+'：'+msg,12,y0+118);}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#234';ctx.font='14px sans-serif';ctx.textAlign='left';ctx.fillText('翻訳：3 塩基ずつ読み、鎖を一つずつ伸ばす',12,22);
+ strip();ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(10,215);ctx.lineTo(cv.width-10,215);ctx.stroke();
+ const S=D.pl[st],names=Object.keys(S);let all=[];names.forEach(n=>S[n].forEach(v=>all.push(v)));const C=[0,1,2].map(i=>all.reduce((s,v)=>s+v[i],0)/all.length);
+ const items=[];
+ if(document.getElementById('tet').checked)names.forEach(n=>{const P=S[n].map(v=>proj(v,C));FACES.forEach(f=>items.push({t:'f',p:f.map(i=>P[i]),c:col(n),z:(P[f[0]][2]+P[f[1]][2]+P[f[2]][2])/3}));});
+ const cc={};names.forEach(n=>cc[n]=proj(cen(S[n]),C));
+ for(const [a,b,kk] of D.bd)items.push({t:'b',a:cc[a],b:cc[b],k:kk,pb:(a==='N2'&&b==='Cc'),z:(cc[a][2]+cc[b][2])/2+0.01});
+ names.forEach(n=>items.push({t:'a',p:cc[n],c:col(n),n:n,z:cc[n][2]+0.02}));
+ items.sort((x,y)=>x.z-y.z);
+ for(const it of items){
+  if(it.t==='f'){ctx.beginPath();ctx.moveTo(it.p[0][0],it.p[0][1]);ctx.lineTo(it.p[1][0],it.p[1][1]);ctx.lineTo(it.p[2][0],it.p[2][1]);ctx.closePath();ctx.globalAlpha=0.15;ctx.fillStyle=it.c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(60,60,60,0.22)';ctx.lineWidth=0.7;ctx.stroke();}
+  else if(it.t==='b'){ctx.strokeStyle=it.pb?'#27ae60':'#333';
+   if(it.k===2){const dx=it.b[0]-it.a[0],dy=it.b[1]-it.a[1],L=Math.hypot(dx,dy)||1,ox=-dy/L*3,oy=dx/L*3;
+    for(const s of [1,-1]){ctx.beginPath();ctx.moveTo(it.a[0]+s*ox,it.a[1]+s*oy);ctx.lineTo(it.b[0]+s*ox,it.b[1]+s*oy);ctx.lineWidth=1.8;ctx.stroke();}}
+   else{ctx.lineWidth=it.pb?4:2.4;ctx.beginPath();ctx.moveTo(it.a[0],it.a[1]);ctx.lineTo(it.b[0],it.b[1]);ctx.stroke();}}
+  else{ctx.beginPath();ctx.arc(it.p[0],it.p[1],9,0,7);ctx.fillStyle=it.c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='#111';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText(lab(it.n),it.p[0]+11,it.p[1]-7);}
+ }
+ ctx.fillStyle='#234';ctx.font='14px sans-serif';ctx.textAlign='left';
+ ctx.fillText('Phe-Ser　'+LB[st]+'　原子 '+names.length+'　緑の太線がペプチド結合',12,240);}
+function tick(t){if(last===null)last=t;const dt=t-last;last=t;if(document.getElementById('spin').checked&&!drag)yaw+=dt*0.0004;
+ acc+=dt;if(acc>1500){acc=0;k++;}draw();requestAnimationFrame(tick);}
+function sync(){document.querySelectorAll('button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===st));
+ document.querySelectorAll('button[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===mr));}
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{st=b.dataset.s;sync();});
+document.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{mr=b.dataset.r;k=0;acc=0;sync();});
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*0.01));});
+cv.addEventListener('pointerup',()=>{drag=null;});
+sync();requestAnimationFrame(tick);
+</script></div></body></html>

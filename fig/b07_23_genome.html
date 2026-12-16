@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図23-1 ΦX174 のゲノムから遺伝子を読み出す</title>
+<meta name="claude:search" content="ΦX174 ファージのゲノム（5386 塩基の環状 DNA）を、3 塩基ずつ読んで終わりの印で止まるオートマトンで 6 つの読み枠に走らせ、見つかった ORF を環状の地図に描く動く図。GenBank の遺伝子と終わりの位置が一致した ORF を色で示し、並べ替えた配列と切り替え、遺伝子ごとの 3 塩基の周期の指数を棒で比べる。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+.ctl button.on{background:#234;color:#fff;border-color:#234}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図23-1　ΦX174 のゲノムから遺伝子を読み出す</h1>
+<canvas id="c" width="720" height="1000"></canvas>
+<div class="ctl">
+<button data-m="real">本物の配列</button><button data-m="sh">並べ替えた配列</button>
+<label><input type="checkbox" id="run" checked> 読み手を走らせる</label>
+</div>
+<p>上の円は ΦX174 のゲノム（5,386 塩基の環状 DNA）です。外側から、+ 側の 3 つの読み枠、− 側の 3 つの読み枠の輪で、ATG から終わりの印まで 50 アミノ酸以上の ORF を弧で描いています（<span class="k" style="background:#c0392b"></span>GenBank の遺伝子と終わりが一致 <span class="k" style="background:#999"></span>一致しない）。いちばん外の黒い弧と文字は、GenBank の遺伝子の位置です。</p>
+<ul>
+<li>ORF は、第20章と同じオートマトン（3 塩基ずつ読み、表を引き、終わりの印で止まる）で読みました。5,386 は 3 の倍数ではないので、環を一周すると読み枠が一つずれます。</li>
+<li>終わりの印 10 か所のうち 9 か所で ORF が見つかりました。J は 38 アミノ酸で、50 の線より短いので拾えません。</li>
+<li>「並べ替えた配列」は、塩基の数を保ったまま並べ替えたものです。長い ORF がほとんど消えます。</li>
+<li>下の棒は、コドンの 1・2・3 文字目ごとに塩基の数を足し込んだ 3 塩基の周期の指数です。赤が本物、灰色が並べ替え 20 本の最大です。</li>
+</ul>
+<script>
+const D={"N": 5386, "orfs": [["+", 2, 51, 221, 56], ["+", 0, 133, 393, 86], ["+", 2, 390, 848, 152], ["+", 0, 568, 843, 91], ["+", 1, 1001, 2284, 427], ["+", 2, 1038, 1196, 52], ["+", 2, 1599, 1775, 58], ["+", 2, 1998, 2234, 78], ["+", 0, 2395, 2922, 175], ["+", 1, 2543, 2731, 62], ["+", 2, 2931, 3917, 328], ["+", 0, 3076, 3684, 202], ["+", 0, 3742, 3930, 62], ["+", 0, 3946, 4263, 105], ["+", 2, 3954, 136, 522], ["+", 0, 4621, 4857, 78], ["+", 0, 4882, 5064, 60], ["+", 1, 5075, 51, 120], ["\u2212", 2, 4211, 3921, 96], ["\u2212", 1, 2742, 2518, 74], ["\u2212", 0, 2167, 1772, 131], ["\u2212", 0, 1651, 1094, 185], ["\u2212", 0, 1051, 818, 77], ["\u2212", 2, 650, 474, 58], ["\u2212", 1, 18, 5216, 62]], "sh": [["+", 2, 123, 308, 61], ["+", 0, 1183, 1476, 97], ["+", 1, 1316, 1468, 50], ["+", 0, 1555, 1968, 137], ["+", 1, 2558, 2923, 121], ["+", 0, 4396, 4599, 67], ["\u2212", 2, 3902, 3711, 63], ["\u2212", 0, 3382, 3197, 61], ["\u2212", 0, 1771, 1568, 67], ["\u2212", 2, 1013, 819, 64]], "genes": [{"gene": "A", "loc": [[3981, 5386], [1, 136]]}, {"gene": "A*", "loc": [[4497, 5386], [1, 136]]}, {"gene": "B", "loc": [[5075, 5386], [1, 51]]}, {"gene": "K", "loc": [[51, 221]]}, {"gene": "C", "loc": [[133, 393]]}, {"gene": "D", "loc": [[390, 848]]}, {"gene": "E", "loc": [[568, 843]]}, {"gene": "J", "loc": [[848, 964]]}, {"gene": "F", "loc": [[1001, 2284]]}, {"gene": "G", "loc": [[2395, 2922]]}, {"gene": "H", "loc": [[2931, 3917]]}], "k33": [["A", 1542, 265, 119, 20], ["B", 363, 84, 47, 20], ["K", 171, 28, 32, 17], ["C", 261, 16, 45, 1], ["D", 459, 102, 55, 20], ["E", 276, 65, 43, 20], ["J", 117, 33, 28, 20], ["F", 1284, 316, 91, 20], ["G", 528, 136, 68, 20], ["H", 987, 325, 84, 20]]};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let mode='real',pos=0,last=null;
+const CX=360,CY=365,RS=[268,250,232,200,182,164];
+const stops=new Set(D.genes.map(g=>g.loc[g.loc.length-1][1]));
+const ang=p=>-Math.PI/2+2*Math.PI*(p-1)/D.N;
+function arc(r,a,b,col,w,dir){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+ let s=ang(a),e=ang(b);if(dir>0){if(e<s)e+=2*Math.PI;ctx.arc(CX,CY,r,s,e);}else{if(s<e)s+=2*Math.PI;ctx.arc(CX,CY,r,e,s);}ctx.stroke();}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.strokeStyle='#eee';ctx.lineWidth=1;RS.forEach(r=>{ctx.beginPath();ctx.arc(CX,CY,r,0,7);ctx.stroke();});
+ ctx.fillStyle='#888';ctx.font='11px sans-serif';ctx.textAlign='right';
+ ['+0','+1','+2','−0','−1','−2'].forEach((t,i)=>ctx.fillText(t,CX-6,CY-RS[i]+4));
+ // 注釈の遺伝子
+ D.genes.forEach((g,i)=>{const a=g.loc[0][0],b=g.loc[g.loc.length-1][1],r=300+(i%3)*12;arc(r,a,b,'#234',4,1);
+  const m=ang(a)+(((ang(b)-ang(a))+4*Math.PI)%(2*Math.PI))/2;ctx.fillStyle='#234';ctx.font='13px sans-serif';ctx.textAlign='center';
+  ctx.fillText(g.gene,CX+(r+14)*Math.cos(m),CY+(r+14)*Math.sin(m)+4);});
+ const O=mode==='real'?D.orfs:D.sh;
+ O.forEach(o=>{const [s,f,a,b,L]=o;const r=s==='+'?RS[f]:RS[3+f];const hit=mode==='real'&&s==='+'&&stops.has(b);
+  if(s==='+')arc(r,a,b,hit?'#c0392b':'#999',hit?9:6,1);else arc(r,b,a,'#999',6,1);});
+ // 読み手
+ if(document.getElementById('run').checked){const a=ang(pos);ctx.fillStyle='#27ae60';ctx.beginPath();ctx.arc(CX+282*Math.cos(a),CY+282*Math.sin(a),6,0,7);ctx.fill();}
+ ctx.fillStyle='#234';ctx.font='15px sans-serif';ctx.textAlign='center';
+ ctx.fillText(mode==='real'?'本物の配列：ORF '+O.length:'並べ替えた配列：ORF '+O.length,CX,CY-8);
+ ctx.font='12px sans-serif';ctx.fillStyle='#666';ctx.fillText('5,386 塩基・環状',CX,CY+12);
+ if(document.getElementById('run').checked)ctx.fillText('読む位置 '+pos,CX,CY+30);
+ // K33 の棒
+ const y0=770,h=170,x0=70,w=620,n=D.k33.length,bw=w/n,mx=Math.max(...D.k33.map(k=>k[2]));
+ ctx.textAlign='left';ctx.fillStyle='#234';ctx.font='13px sans-serif';ctx.fillText('3 塩基の周期の指数（赤：本物　灰：並べ替え 20 本の最大）',x0,y0-12);
+ D.k33.forEach((k,i)=>{const [g,len,v,smax]=k;const x=x0+i*bw;
+  ctx.fillStyle='#c0392b';const hv=h*v/mx;ctx.fillRect(x+6,y0+h-hv,bw/2-8,hv);
+  ctx.fillStyle='#bbb';const hs=h*smax/mx;ctx.fillRect(x+bw/2,y0+h-hs,bw/2-8,hs);
+  ctx.fillStyle='#234';ctx.textAlign='center';ctx.fillText(g,x+bw/2,y0+h+16);ctx.font='10px sans-serif';ctx.fillText(v+'/'+smax,x+bw/2,y0+h+30);ctx.font='13px sans-serif';});
+ ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y0+h);ctx.lineTo(x0+w,y0+h);ctx.stroke();}
+function tick(t){if(last===null)last=t;const dt=t-last;last=t;if(document.getElementById('run').checked){pos=(pos+Math.max(3,Math.round(dt*0.3/3)*3)-1)%D.N+1;}draw();requestAnimationFrame(tick);}
+function sync(){document.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));}
+document.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;sync();});
+sync();requestAnimationFrame(tick);
+</script></div></body></html>

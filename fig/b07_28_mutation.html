@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図28-1 一つの塩基が置き換わる</title>
+<meta name="claude:search" content="遺伝暗号表の 64 席から一つのコドンを選ぶと、一塩基の置き換え 9 通りが同義・ミスセンス・ナンセンスに色分けされ、転位と転換が線の種類で示される図。核の暗号とミトコンドリアの暗号を切り替えられる。突然変異の教材。">
+<style>
+html{color-scheme:light}body{margin:0;background:#f6f4ee;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:6px 0 10px}
+svg{width:100%;height:auto;background:#fffdf8;border:1px solid #ddd;border-radius:6px;cursor:pointer}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}button{font-size:14px;padding:4px 10px}button.on{background:#335;color:#fff}
+.stat{font-family:monospace;font-size:13px;margin:4px 0;white-space:pre-wrap}.ex{font-size:14px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>図28-1 一つの塩基が置き換わる ― 61 席 × 9 通り</h1>
+<svg id="sv" viewBox="0 0 720 520"></svg>
+<div class="ctl"><button id="m1" class="on">核の暗号（表 1）</button><button id="m2">ミトコンドリアの暗号（表 2）</button><button id="all">全部の席を数える</button></div>
+<div class="stat" id="st"></div>
+<div class="ex">
+<p>左の表の席をクリックすると、そのコドンの 3 か所をほかの 3 塩基に置き換えた 9 通りが右に出ます。緑は同義（アミノ酸が変わらない）、黄はミスセンス（別のアミノ酸）、赤はナンセンス（終わりの印）です。実線は転位（A↔G、C↔T）、点線は転換です。</p>
+<p>表 1 の 61 席では、549 通りが同義 134・ミスセンス 392・ナンセンス 23 に分かれます。同義のうち 126 は 3 番目の置き換えで、2 番目の置き換えに同義は一つもありません。「全部の席を数える」で、表の席が同義の数で塗られます。</p>
+</div></div>
+<script>
+{
+const B="TCAG", AA1="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+const sv=document.getElementById('sv'), NS='http://www.w3.org/2000/svg';
+let mode=1, sel="TGG", heat=false;
+function T(c){let i=B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2]);let a=AA1[i];
+  if(mode==2){if(c=="TGA")a="W";if(c=="ATA")a="M";if(c=="AGA"||c=="AGG")a="*";}return a;}
+const PUR="AG"; function ts(a,b){return (PUR.includes(a))==(PUR.includes(b));}
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;sv.appendChild(e);return e;}
+function subs(c){const r=[];for(let i=0;i<3;i++)for(const b of "ACGT"){if(b==c[i])continue;const m=c.slice(0,i)+b+c.slice(i+1);
+  const k=T(m)=="*"?"non":(T(m)==T(c)?"syn":"mis");r.push({i,b,m,k,ts:ts(c[i],b)});}return r;}
+const COL={syn:'#5aa05a',mis:'#e0c060',non:'#d05040'};
+function draw(){
+  sv.innerHTML='';
+  const x0=20,y0=40,cw=78,ch=26;
+  el('text',{x:x0,y:24,'font-size':13},'遺伝暗号表（'+(mode==1?'表 1':'表 2')+'）');
+  let tot={syn:0,mis:0,non:0};
+  for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++){
+    const cod=B[a]+B[b]+B[c], x=x0+b*cw, y=y0+(a*4+c)*ch, aa=T(cod);
+    let fill='#fff';
+    if(aa!="*"){const s=subs(cod);for(const q of s)tot[q.k]++;
+      if(heat){const n=s.filter(q=>q.k=="syn").length;fill=['#fff','#e6f2e6','#cfe6cf','#a8d3a8','#80c080','#5aa05a','#3d8a3d','#2d6d2d','#205020','#103010'][n];}}
+    else fill='#f4d6d0';
+    if(cod==sel)fill='#335';
+    const r=el('rect',{x,y,width:cw-2,height:ch-2,fill,stroke:'#ccc'});
+    const t=el('text',{x:x+6,y:y+17,'font-size':12,fill:cod==sel?'#fff':'#222','font-family':'monospace'},cod.replace(/T/g,'U')+' '+aa);
+    r.onclick=t.onclick=()=>{sel=cod;draw();};
+  }
+  // 右：9 通り
+  const rx=360, ry=60;
+  el('text',{x:rx,y:24,'font-size':13},'選んだコドン');
+  el('text',{x:rx,y:48,'font-size':20,'font-family':'monospace'},sel.replace(/T/g,'U')+' → '+T(sel));
+  if(T(sel)=="*"){el('text',{x:rx,y:90,'font-size':13,fill:'#a33'},'終わりの印は数えない');}
+  else subs(sel).forEach((q,j)=>{
+    const y=ry+20+j*44;
+    el('line',{x1:rx+70,y1:y,x2:rx+150,y2:y,stroke:'#666','stroke-width':2,'stroke-dasharray':q.ts?'':'5 4'});
+    el('text',{x:rx,y:y+5,'font-size':13,'font-family':'monospace'},(q.i+1)+' 番目');
+    el('rect',{x:rx+160,y:y-15,width:180,height:30,rx:6,fill:COL[q.k]});
+    el('text',{x:rx+170,y:y+5,'font-size':14,'font-family':'monospace',fill:'#111'},q.m.replace(/T/g,'U')+' '+T(q.m)+'  '+(q.k=='syn'?'同義':q.k=='mis'?'ミスセンス':'ナンセンス'));
+  });
+  const n=tot.syn+tot.mis+tot.non;
+  document.getElementById('st').textContent=`${mode==1?'表 1':'表 2'}：${n} 通り＝同義 ${tot.syn}・ミスセンス ${tot.mis}・ナンセンス ${tot.non}`;
+}
+const b1=document.getElementById('m1'),b2=document.getElementById('m2'),ba=document.getElementById('all');
+b1.onclick=()=>{mode=1;b1.className='on';b2.className='';draw();};
+b2.onclick=()=>{mode=2;b2.className='on';b1.className='';draw();};
+ba.onclick=()=>{heat=!heat;ba.className=heat?'on':'';draw();};
+draw();
+}
+</script></body></html>
