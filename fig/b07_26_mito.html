@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図26-1 ミトコンドリア DNA を二つの遺伝暗号で読む</title>
+<meta name="claude:search" content="ヒトのミトコンドリア DNA（16,569 塩基）の環に 13 個のタンパク質遺伝子を並べた図。核の暗号とミトコンドリアの暗号を切り替えると、核の暗号では途中の UGA で翻訳が止まる位置が赤く出る。内共生、遺伝暗号の違いの教材。">
+<style>
+html{color-scheme:light}body{margin:0;background:#f6f4ee;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:6px 0 10px}
+svg{width:100%;height:auto;background:#fffdf8;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}button{font-size:14px;padding:4px 10px}
+button.on{background:#335;color:#fff}.stat{font-family:monospace;font-size:13px;margin:4px 0;white-space:pre-wrap}.ex{font-size:14px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>図26-1 ミトコンドリア DNA を二つの遺伝暗号で読む</h1>
+<svg id="sv" viewBox="0 0 720 560"></svg>
+<div class="ctl"><button id="t2" class="on">ミトコンドリアの暗号（表 2）</button><button id="t1">核の暗号（表 1）</button></div>
+<div class="stat" id="st"></div>
+<div class="ex">
+<p>ヒトのミトコンドリア DNA（NC_012920.1、16,569 塩基）の環に、13 個のタンパク質の遺伝子を並べました。外側の帯は H 鎖の向きに読む 12 個、内側の帯は逆の鎖で読む ND6 です。帯の外の細い線は、遺伝子の中の UGA の位置です。</p>
+<p>ミトコンドリアの暗号（表 2）では UGA がトリプトファンで、13 個とも GenBank の翻訳と一致します。核の暗号（表 1）に切り替えると UGA は終わりの印になり、12 個の遺伝子が途中で止まります（赤い印が最初に止まる所）。残る ND4L は途中で止まりませんが、AUA をイソロイシンと読むので、翻訳は一致しません。</p>
+</div></div>
+<script>
+{
+const G = [{"g":"ND1","a":3307,"b":4262,"c":false,"aa":318,"tga":[3562,3658,3667,3823,3841,3859,4120,4174,4213],"ata":[3397,3463,3577,3772,3853,3856,3979,4003,4006,4162,4210,4225],"fs":86},{"g":"ND2","a":4470,"b":5511,"c":false,"aa":347,"tga":[4545,4557,4719,4809,4866,4968,5034,5169,5184,5412],"ata":[4572,4611,4671,4683,4704,4725,4758,4764,4767,4773,4779,4791,4893,4956,5028,5037,5040,5067,5313,5388,5406,5496,5502],"fs":26},{"g":"COX1","a":5904,"b":7445,"c":false,"aa":513,"tga":[5919,5976,6144,6210,6279,6459,6609,6726,6765,6870,6903,6921,7089,7251,7320,7383],"ata":[6096,6108,6114,6123,6159,6192,6201,6252,6414,6429,6525,6660,6714,6735,6777,6792,6831,7050,7071,7152,7299,7305,7353,7371,7434],"fs":6},{"g":"COX2","a":7586,"b":8269,"c":false,"aa":227,"tga":[7778,7901,8072],"ata":[7634,7670,7766,7841,7949,8039,8042,8246],"fs":65},{"g":"ATP8","a":8366,"b":8572,"c":false,"aa":68,"tga":[8516,8528],"ata":[8399,8411,8447,8489,8495],"fs":51},{"g":"ATP6","a":8527,"b":9207,"c":false,"aa":226,"tga":[8668,8728,8851],"ata":[8698,8704,8737,8824,8869,8944,8986,9067],"fs":48},{"g":"COX3","a":9207,"b":9990,"c":false,"aa":261,"tga":[9252,9306,9375,9501,9642,9924,9951,9978,9981],"ata":[9234,9324,9336,9366,9453,9660,9681,9876],"fs":16},{"g":"ND3","a":10059,"b":10404,"c":false,"aa":115,"tga":[10125,10287,10374,10395],"ata":[10080,10110,10149,10188,10215,10317],"fs":23},{"g":"ND4L","a":10470,"b":10766,"c":false,"aa":98,"tga":[],"ata":[10485,10494,10524,10548,10575,10578,10596,10608,10656],"fs":null},{"g":"ND4","a":10760,"b":12137,"c":false,"aa":459,"tga":[10805,10829,10970,11165,11327,11345,11402,11558,11678,11831,11834,11921],"ata":[10787,10823,10958,11051,11081,11108,11342,11360,11369,11378,11444,11486,11489,11528,11564,11570,11639,11705,11783,11822,11957,11987,12035,12074],"fs":16},{"g":"ND5","a":12337,"b":14148,"c":false,"aa":603,"tga":[12532,12538,12652,12766,12805,12808,12898,12922,13030,13555,14005],"ata":[12355,12493,12595,12598,12637,12658,12718,12784,12937,13045,13090,13273,13276,13348,13411,13432,13483,13537,13612,13873,13909,14083],"fs":66},{"g":"ND6","a":14149,"b":14673,"c":true,"aa":174,"tga":[14304,14223,14202],"ata":[14514,14301],"fs":124},{"g":"CYTB","a":14747,"b":15887,"c":false,"aa":380,"tga":[14834,14837,14975,15083,15149,15167,15233,15239,15560,15722,15755],"ata":[14756,14777,15011,15116,15131,15158,15653,15671,15689,15692,15842,15872],"fs":30}], N = 16569, sv = document.getElementById('sv'), NS='http://www.w3.org/2000/svg';
+let mode = 2;
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);sv.appendChild(e);return e;}
+const cx=255, cy=280, R0=190;
+function pt(pos,r){const a=-Math.PI/2+2*Math.PI*(pos-1)/N;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arc(a,b,r,w,col){
+  const p=pt(a,r), q=pt(b,r), big=(b-a)>N/2?1:0;
+  el('path',{d:`M${p[0]} ${p[1]} A${r} ${r} 0 ${big} 1 ${q[0]} ${q[1]}`,fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'butt'});
+}
+function draw(){
+  sv.innerHTML='';
+  el('circle',{cx,cy,r:R0,fill:'none',stroke:'#ccc','stroke-width':2});
+  for(let k=0;k<17;k++){const p=pt(k*1000+1,R0-10),q=pt(k*1000+1,R0-4);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#aaa'});
+    if(k%2==0){const t=pt(k*1000+1,R0-24);el('text',{x:t[0]-10,y:t[1]+4,'font-size':10,fill:'#999'}).textContent=k*1000||1;}}
+  let stopped=0;
+  for(const g of G){
+    const r=g.c?R0-40:R0+14, w=16;
+    const ok = mode==2;
+    arc(g.a,g.b,r,w, ok?'#6a9f6a':(g.fs?'#d9b0a6':'#e3cf9a'));
+    for(const p of g.tga){const s=pt(p,r+(g.c?-12:12)),t=pt(p,r+(g.c?-20:20));el('line',{x1:s[0],y1:s[1],x2:t[0],y2:t[1],stroke:mode==1?'#c33':'#4a6',
+      'stroke-width':1.2});}
+    if(mode==1 && g.fs){
+      const p0 = g.c ? g.b-3*(g.fs-1) : g.a+3*(g.fs-1); const s=pt(p0,r);
+      el('circle',{cx:s[0],cy:s[1],r:6,fill:'#c33',stroke:'#fff','stroke-width':1.5}); stopped++;
+      const q=g.c?g.b:g.a; const e0=pt(q,r); arc(Math.min(p0,q),Math.max(p0,q),r,w,'#b85c4a');
+    }
+    const m=pt((g.a+g.b)/2, g.c?R0-70:R0+44);
+    el('text',{x:m[0]-16,y:m[1]+4,'font-size':12,fill:'#333'}).textContent=g.g;
+  }
+  el('text',{x:cx-62,y:cy-6,'font-size':15}).textContent='ミトコンドリア DNA';
+  el('text',{x:cx-40,y:cy+16,'font-size':13,fill:'#666'}).textContent='16,569 塩基';
+  // 右の表
+  let y=40; el('text',{x:568,y:24,'font-size':13}).textContent=mode==2?'表 2：一致':'表 1：止まる位置';
+  for(const g of G){
+    const t = mode==2 ? `${g.g}  ${g.aa} aa  一致` : (g.fs?`${g.g}  ${g.fs}/${g.aa}`:`${g.g}  止まらない`);
+    el('text',{x:568,y:y,'font-size':12,fill:mode==2?'#363':(g.fs?'#a33':'#863')}).textContent=t; y+=19;
+  }
+  const tg=G.reduce((s,g)=>s+g.tga.length,0);
+  document.getElementById('st').textContent = mode==2
+    ? `表 2：UGA＝トリプトファン、AUA＝メチオニン、AGA・AGG＝終わり → 13 / 13 が GenBank と一致（遺伝子の中の UGA ${tg} 個はすべてトリプトファン）`
+    : `表 1：UGA＝終わり → 途中で止まる ${stopped} / 13、遺伝子の中の UGA ${tg} 個、一致 0 / 13`;
+}
+const b1=document.getElementById('t1'), b2=document.getElementById('t2');
+b1.onclick=()=>{mode=1;b1.className='on';b2.className='';draw();};
+b2.onclick=()=>{mode=2;b2.className='on';b1.className='';draw();};
+draw();
+}
+</script></body></html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図25-1 ATP 合成酵素が回る</title>
+<meta name="claude:search" content="ATP 合成酵素の回転を整数の刻みで動かす図。c リングの数 n を選び、H⁺ を 1 個ずつ通すと γ が回り、3 つの β が O・L・T と進んで ATP ができる。逆回りで ATP を使う H⁺ ポンプにもなる。生化学の教材、回転モーター。">
+<style>
+html{color-scheme:light}body{margin:0;background:#f6f4ee;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:18px;margin:6px 0 10px}
+svg{width:100%;height:auto;background:#fffdf8;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+button,select{font-size:14px;padding:4px 10px}
+.stat{font-family:monospace;font-size:14px;margin:4px 0}
+.ex{font-size:14px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>図25-1 ATP 合成酵素が回る ― H⁺ 1 個で c が一つ、n 個で γ が一回り、ATP 3 個</h1>
+<svg id="sv" viewBox="0 0 720 460"></svg>
+<div class="ctl">
+ c の数 n <select id="nsel"><option>8</option><option>10</option><option>11</option><option selected>14</option><option>15</option></select>
+ <button id="bp">▶ 合成</button><button id="br">◀ 分解（逆回り）</button><button id="bs">1 歩</button><button id="b0">最初から</button>
+</div>
+<div class="stat" id="st"></div>
+<div class="ex">
+<p>一回りを 3n 刻みに分けます。H⁺ が膜を 1 個通るごとに、c リングと γ は 3 刻み進みます。n 刻み（120°）ごとに、3 つの β の状態が O（開）→ L（緩）→ T（固）→ O と一つずつ進みます。T から O に移る β が ATP を 1 個放し、O から L に移る β が ADP と Pᵢ をつかみます。</p>
+<p>H⁺ を n 個通すと、γ はちょうど一回りして ATP が 3 個できます。ATP と ATP のあいだに通る H⁺ の数は、n＝8 で 3,3,2、n＝10 で 4,3,3、n＝11 で 4,4,3、n＝14 で 5,5,4、n＝15 で 5,5,5 です。n が 3 の倍数でないと、間隔はそろいません。</p>
+<p>「◀ 分解」では逆に回ります。ATP を 1 個使うごとに H⁺ が汲み出され、数は負の向きに減ります。</p>
+</div></div>
+<script>
+const GAPS = {"8": [3, 3, 2], "10": [4, 3, 3], "11": [4, 4, 3], "14": [5, 5, 4], "15": [5, 5, 5]};
+const sv=document.getElementById('sv'), NS='http://www.w3.org/2000/svg';
+let n=14, h=0, pos=0, stage=0, atp=0, gl=[], last=0, timer=null, dir=1;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e;}
+const COL={O:'#cfe3f5',L:'#f6dc8c',T:'#e58a7a'}, ST='OLT';
+function reset(){h=0;pos=0;stage=0;atp=0;gl=[];last=0;draw();}
+function step(){
+  if(dir>0){h+=1;pos+=3;
+    while(pos>=(stage+1)*n){stage+=1;atp+=1;gl.push(h-last);last=h;if(gl.length>9)gl.shift();}
+  }else{h-=1;pos-=3;
+    while(pos<=(stage-1)*n){stage-=1;atp-=1;gl.push(last-h);last=h;if(gl.length>9)gl.shift();}
+  }
+  draw();
+}
+function md(a,m){return ((a%m)+m)%m;}
+function draw(){
+  sv.innerHTML='';
+  const T=3*n, cx=230, cy=300;
+  // 膜
+  el('rect',{x:20,y:270,width:680,height:60,fill:'#efe6cf'});
+  el('text',{x:30,y:290,'font-size':12,fill:'#776'},).textContent='膜';
+  el('text',{x:30,y:260,'font-size':12,fill:'#776'}).textContent='ストロマ（マトリックス）側';
+  el('text',{x:30,y:350,'font-size':12,fill:'#776'}).textContent='ルーメン（膜間腔）側：H⁺ が多い';
+  // c リング（上から見た円を楕円で）
+  const ang=2*Math.PI*md(pos,T)/T;
+  for(let i=0;i<n;i++){
+    const a=ang+2*Math.PI*i/n, x=cx+120*Math.cos(a), y=cy+28*Math.sin(a);
+    el('circle',{cx:x,cy:y,r:Math.max(9,150/n),fill:i==0?'#7a9cc6':'#a9c1dd',stroke:'#456','stroke-width':1,opacity:Math.sin(a)>-0.2?1:0.55});
+  }
+  // a サブユニット（H+ の通り道）
+  el('rect',{x:cx+128,y:265,width:34,height:70,rx:6,fill:'#9a8',stroke:'#564'});
+  el('text',{x:cx+132,y:304,'font-size':13}).textContent='a';
+  el('text',{x:cx+132,y:362,'font-size':13,fill:'#c33'}).textContent='H⁺ ↑';
+  // γ（軸）と向き
+  el('line',{x1:cx,y1:cy,x2:cx,y2:150,stroke:'#555','stroke-width':8});
+  el('line',{x1:cx,y1:150,x2:cx+40*Math.cos(ang),y2:150+14*Math.sin(ang),stroke:'#c33','stroke-width':6,'stroke-linecap':'round'});
+  el('text',{x:cx+8,y:230,'font-size':13}).textContent='γ';
+  // α3β3 の頭（上から見た図を右に）
+  const hx=530, hy=140;
+  el('text',{x:hx-70,y:28,'font-size':14}).textContent='F₁ の頭（上から）';
+  el('circle',{cx:hx,cy:hy,r:95,fill:'none',stroke:'#ccc'});
+  for(let i=0;i<6;i++){
+    const a=-Math.PI/2+i*Math.PI/3, x=hx+70*Math.cos(a), y=hy+70*Math.sin(a);
+    if(i%2==0){
+      const b=i/2, s=ST[md(b+stage,3)];
+      el('circle',{cx:x,cy:y,r:30,fill:COL[s],stroke:'#433'});
+      el('text',{x:x-14,y:y+5,'font-size':14}).textContent='β'+s;
+    }else{
+      el('circle',{cx:x,cy:y,r:24,fill:'#e9e9e9',stroke:'#999'});
+      el('text',{x:x-6,y:y+5,'font-size':12,fill:'#777'}).textContent='α';
+    }
+  }
+  // γ の向き（頭の中心）
+  el('line',{x1:hx,y1:hy,x2:hx+40*Math.cos(ang-Math.PI/2),y2:hy+40*Math.sin(ang-Math.PI/2),stroke:'#c33','stroke-width':6,'stroke-linecap':'round'});
+  // 刻みの輪
+  const rx=560, ry=370;
+  el('text',{x:rx-150,y:ry+56,'font-size':12}).textContent='一回り '+T+' 刻み（H⁺ 1 個 = 3 刻み、120° = '+n+' 刻み）';
+  for(let k=0;k<T;k++){
+    const a=-Math.PI/2+2*Math.PI*k/T, big=(k%n==0);
+    el('line',{x1:rx+(big?22:30)*Math.cos(a),y1:ry+(big?22:30)*Math.sin(a),x2:rx+36*Math.cos(a),y2:ry+36*Math.sin(a),stroke:big?'#c33':(k%3==0?'#456':'#bbb'),'stroke-width':big?3:1});
+  }
+  const pa=-Math.PI/2+ang;
+  el('circle',{cx:rx+36*Math.cos(pa),cy:ry+36*Math.sin(pa),r:5,fill:'#c33'});
+  document.getElementById('st').textContent=
+    'n='+n+'　通った H⁺ '+h+'　位置 '+md(pos,T)+'/'+T+'　ATP '+atp+'　最近の間隔 ['+gl.join(',')+']　一回りの間隔 ['+GAPS[n].join(',')+']';
+}
+document.getElementById('nsel').onchange=e=>{n=+e.target.value;reset();};
+function play(d){ if(timer&&dir==d){clearInterval(timer);timer=null;return;} dir=d; clearInterval(timer); timer=setInterval(step,350);}
+document.getElementById('bp').onclick=()=>play(1);
+document.getElementById('br').onclick=()=>play(-1);
+document.getElementById('bs').onclick=()=>{clearInterval(timer);timer=null;step();};
+document.getElementById('b0').onclick=()=>{clearInterval(timer);timer=null;dir=1;reset();};
+reset();
+</script></body></html>

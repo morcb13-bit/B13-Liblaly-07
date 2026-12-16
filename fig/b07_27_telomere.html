@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図27-1 分裂のたびにテロメアが短くなる</title>
+<meta name="claude:search" content="線状の染色体の端（テロメア）が細胞分裂のたびに短くなる様子を、整数の長さで追う図。半保存的な複製で古い鎖と新しい鎖を色分けし、環状の DNA は短くならないことと並べる。テロメラーゼのつまみ付き。末端複製問題、ヘイフリック限界の教材。">
+<style>
+html{color-scheme:light}body{margin:0;background:#f6f4ee;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:6px 0 10px}
+svg{width:100%;height:auto;background:#fffdf8;border:1px solid #ddd;border-radius:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}button,select{font-size:14px;padding:4px 10px}
+.stat{font-family:monospace;font-size:13px;margin:4px 0;white-space:pre-wrap}.ex{font-size:14px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>図27-1 分裂のたびにテロメアが短くなる ― 線状の染色体と環状の DNA</h1>
+<svg id="sv" viewBox="0 0 720 470"></svg>
+<div class="ctl">
+ <button id="bd">分裂 ▶</button><button id="b0">最初から</button>
+ テロメラーゼが一回に足す塩基 <select id="ts"><option>0</option><option>50</option><option>100</option><option>150</option><option>200</option></select>
+ <label><input type="checkbox" id="dg"> 突き出した 3′ 鎖を削る</label>
+</div>
+<div class="stat" id="st"></div>
+<div class="ex">
+<p>左は線状の染色体の右端、右は環状の DNA です。二本鎖を 2 本の線で描き、濃い色が前の代から受け継いだ古い鎖、薄い色がその代に作られた新しい鎖です。分裂のたびに二本鎖が分かれ、それぞれに新しい鎖が 1 本ずつ付きます（半保存的な複製）。</p>
+<p>端に 3′ 端がある鎖を鋳型にすると、新しい鎖は端の側がラギング鎖になり、最後のプライマーの分（Δ＝200 塩基）が埋まりません。5′ 端がある鎖を鋳型にすると、リーディング鎖で端まで写せます。このため、分裂 1 回あたりの平均の減りは Δ の 4 分の 1（3′ 鎖を削るときは 2 分の 1）になります。環状の DNA には端が無いので、何回分裂しても長さは変わりません。テロメラーゼが 3′ 鎖に Δ の半分（100 塩基）を足すと、平均の長さは釣り合います。</p>
+</div></div>
+<script>
+{
+const sv=document.getElementById('sv'), NS='http://www.w3.org/2000/svg', L=10000, D=200, MAXG=4;
+let gens=[], tel=0, deg=false;
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);sv.appendChild(e);return e;}
+function reset(){gens=[[{a:L,b:L,oa:0,ob:0}]];draw();}
+function divide(){
+  if(gens.length>MAXG){return;}
+  const g=gens.length, prev=gens[g-1], nx=[];
+  for(const m of prev){
+    let a2=m.a+tel;
+    let k1={a:a2,b:a2-D,oa:m.oa,ob:g};     // 古い 3′ 鎖＋ラギングの新しい 5′ 鎖
+    let k2={a:m.b,b:m.b,oa:g,ob:m.ob};     // 古い 5′ 鎖＋リーディングの新しい 3′ 鎖
+    if(deg){k1.a=Math.min(k1.a,k1.b);k2.a=Math.min(k2.a,k2.b);}
+    nx.push(k1,k2);
+  }
+  gens.push(nx);draw();
+}
+const COLS=['#2d4f7c','#c0533a','#3c8a5a','#8a5aa8','#b8902e'];
+function shade(c,old){return old?c:c+'88';}
+function draw(){
+  sv.innerHTML='';
+  const g=gens.length-1, mols=gens[g], n=mols.length;
+  el('text',{x:16,y:22,'font-size':14}).textContent='線状の染色体（右端の 1,800 塩基を拡大）  第 '+g+' 代  '+n+' 本';
+  const x0=60, x1=470, W0=L-1400, scale=(x1-x0)/1800, rowH=Math.min(48,400/n);
+  mols.forEach((m,i)=>{
+    const y=40+i*rowH;
+    const xa=x0+(m.a-W0)*scale, xb=x0+(m.b-W0)*scale;
+    el('line',{x1:x0,y1:y,x2:xa,y2:y,stroke:shade(COLS[m.oa%5],m.oa<g),'stroke-width':Math.max(2,rowH/6)});
+    el('line',{x1:x0,y1:y+rowH/3,x2:xb,y2:y+rowH/3,stroke:shade(COLS[m.ob%5],m.ob<g),'stroke-width':Math.max(2,rowH/6)});
+    el('text',{x:x1+8,y:y+rowH/4,'font-size':Math.min(12,rowH/2.4),fill:'#444'}).textContent="3′ "+m.a+" / 5′ "+m.b;
+  });
+  el('line',{x1:x0+(L-W0)*scale,y1:30,x2:x0+(L-W0)*scale,y2:40+n*rowH,stroke:'#bbb','stroke-dasharray':'3 3'});
+  el('text',{x:x0+(L-W0)*scale-24,y:30,'font-size':10,fill:'#999'}).textContent='最初の端';
+  // 環状
+  const cx=640, cy=200, r=46;
+  el('text',{x:575,y:22,'font-size':14}).textContent='環状の DNA';
+  el('circle',{cx,cy,r,fill:'none',stroke:COLS[0],'stroke-width':5});
+  el('circle',{cx,cy,r:r-9,fill:'none',stroke:shade(COLS[g%5],g==0),'stroke-width':5});
+  el('text',{x:cx-34,y:cy+r+26,'font-size':12}).textContent='2^'+g+' = '+n+' 本';
+  el('text',{x:cx-36,y:cy+r+44,'font-size':12}).textContent='長さは変わらない';
+  let S=0,mn=Infinity; for(const m of mols){S+=m.a+m.b;mn=Math.min(mn,m.a,m.b);}
+  const loss2=2*L*n-S;   // 平均の減り = loss2/(2n)
+  document.getElementById('st').textContent=
+   `第 ${g} 代：平均の減り ${(loss2/(2*n))} 塩基（分裂 1 回あたり ${g?loss2/(2*n*g):0}）　最も短い鎖 ${mn}　テロメラーゼ ${tel}`+(deg?'　3′ 鎖を削る':'');
+}
+document.getElementById('bd').onclick=divide;
+document.getElementById('b0').onclick=reset;
+document.getElementById('ts').onchange=e=>{tel=+e.target.value;reset();};
+document.getElementById('dg').onchange=e=>{deg=e.target.checked;reset();};
+reset();
+}
+</script></body></html>
