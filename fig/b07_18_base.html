@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図18-1 プリンとピリミジンの環が組み上がる</title>
+<meta name="claude:search" content="ヌクレオチドの塩基の合成。プリン（IMP）とピリミジン（UMP）の環が、グリシン・ホルミル基・CO2・グルタミンの N・アスパラギン酸から一段ずつ組み上がる様子を、原子一つを正四面体一つとして立方格子に置いて見せる動く図。リボースとつなぐ C1′ の向き β と α を切り替える。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;touch-action:none}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+.ctl button.on{background:#234;color:#fff;border-color:#234}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図18-1　プリンとピリミジンの環が組み上がる</h1>
+<canvas id="c" width="720" height="620"></canvas>
+<div class="ctl">
+<button data-m="IMP">プリン（IMP）</button><button data-m="UMP">ピリミジン（UMP）</button>
+</div>
+<div class="ctl">
+<button data-s="β">β（教科書）</button><button data-s="α">α</button>
+<label>段 <input type="range" id="stp" min="0" max="9" value="9" style="width:160px"></label>
+<label><input type="checkbox" id="auto" checked> 自動で組む</label>
+<label><input type="checkbox" id="tet" checked> 正四面体</label>
+<label><input type="checkbox" id="spin" checked> 回して見る</label>
+</div>
+<p>原子一つを正四面体一つとして、立方格子に置いています。原子は、来たところで色を分けています（<span class="k" style="background:#2e6fb7"></span>PRPP のリボースとリン酸 <span class="k" style="background:#e67e22"></span>グリシン <span class="k" style="background:#27ae60"></span>ホルミル基（1 炭素） <span class="k" style="background:#7f8c8d"></span>CO₂ <span class="k" style="background:#16a085"></span>グルタミンの N <span class="k" style="background:#8e44ad"></span>アスパラギン酸）。H は省き、環の外の C=O も単結合で置いています。</p>
+<ul>
+<li>段のつまみ（または自動）で、酵素が一段ずつ原子を足して環が組み上がる順に見られます。</li>
+<li>プリンは、PRPP のリボースの上で、一原子・二原子ずつ足されて 5 員環、6 員環の順に閉じます。ピリミジンは、先に環を閉じ、最後に PRPP のリボースにつながります。</li>
+<li>二重線は芳香環の結合で、正四面体の辺を一本分け合います。一本線は単結合で、頂点を一つ分け合います。塩基の環は第1章の座標そのままです。</li>
+<li>リボースとつなぐ C1′ の向きは、β（教科書）も α も置けます。ボタンで切り替えられます。</li>
+<li>ドラッグで向きを変えられます。座標はすべて整数（12 の倍数）で、図にするところだけ小数にしています。</li>
+</ul>
+<script>
+const D={"pl": {"IMP": {"\u03b2": {"N1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "N3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "N7": [[12, -24, 24], [12, -12, 12], [24, -24, 12], [24, -12, 24]], "C8": [[0, -36, 24], [0, -24, 12], [12, -36, 12], [12, -24, 24]], "N9": [[-12, -24, 24], [-12, -12, 12], [0, -24, 12], [0, -12, 24]], "O6": [[0, -24, -12], [0, -12, -24], [12, -24, -24], [12, -12, -12]], "C1'": [[-24, -36, 24], [-24, -24, 12], [-12, -36, 12], [-12, -24, 24]], "C2'": [[-36, -48, 24], [-36, -36, 12], [-24, -48, 12], [-24, -36, 24]], "O4'": [[-36, -36, 12], [-36, -24, 0], [-24, -36, 0], [-24, -24, 12]], "C3'": [[-48, -48, 12], [-48, -36, 0], [-36, -48, 0], [-36, -36, 12]], "O2'": [[-24, -60, 0], [-24, -48, 12], [-12, -60, 12], [-12, -48, 0]], "C4'": [[-48, -36, 0], [-48, -24, -12], [-36, -36, -12], [-36, -24, 0]], "O3'": [[-48, -60, 0], [-48, -48, -12], [-36, -60, -12], [-36, -48, 0]], "C5'": [[-60, -36, -12], [-60, -24, -24], [-48, -36, -24], [-48, -24, -12]], "O5'": [[-72, -48, -12], [-72, -36, -24], [-60, -48, -24], [-60, -36, -12]], "P": [[-84, -60, -12], [-84, -48, -24], [-72, -60, -24], [-72, -48, -12]]}, "\u03b1": {"N1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "N3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "N7": [[12, -24, 24], [12, -12, 12], [24, -24, 12], [24, -12, 24]], "C8": [[0, -36, 24], [0, -24, 12], [12, -36, 12], [12, -24, 24]], "N9": [[-12, -24, 24], [-12, -12, 12], [0, -24, 12], [0, -12, 24]], "O6": [[0, -24, -12], [0, -12, -24], [12, -24, -24], [12, -12, -12]], "C1'": [[-24, -36, 24], [-24, -24, 12], [-12, -36, 12], [-12, -24, 24]], "C2'": [[-36, -48, 24], [-36, -36, 12], [-24, -48, 12], [-24, -36, 24]], "O4'": [[-24, -48, 12], [-24, -36, 0], [-12, -48, 0], [-12, -36, 12]], "C3'": [[-48, -60, 24], [-48, -48, 12], [-36, -60, 12], [-36, -48, 24]], "O2'": [[-48, -36, 0], [-48, -24, 12], [-36, -36, 12], [-36, -24, 0]], "C4'": [[-36, -60, 12], [-36, -48, 0], [-24, -60, 0], [-24, -48, 12]], "O3'": [[-60, -72, 24], [-60, -60, 12], [-48, -72, 12], [-48, -60, 24]], "C5'": [[-48, -60, 0], [-48, -48, -12], [-36, -60, -12], [-36, -48, 0]], "O5'": [[-60, -72, 0], [-60, -60, -12], [-48, -72, -12], [-48, -60, 0]], "P": [[-72, -84, 0], [-72, -72, -12], [-60, -84, -12], [-60, -72, 0]]}}, "UMP": {"\u03b2": {"N1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "N3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "O2": [[-24, 0, -12], [-24, 12, -24], [-12, 0, -24], [-12, 12, -12]], "O4": [[-24, -24, 12], [-24, -12, 0], [-12, -24, 0], [-12, -12, 12]], "C1'": [[0, -12, -24], [0, 0, -12], [12, -12, -12], [12, 0, -24]], "C2'": [[-12, -24, -24], [-12, -12, -36], [0, -24, -36], [0, -12, -24]], "O4'": [[0, 0, -36], [0, 12, -24], [12, 0, -24], [12, 12, -36]], "C3'": [[-24, -12, -48], [-24, 0, -36], [-12, -12, -36], [-12, 0, -48]], "O2'": [[-12, -36, -36], [-12, -24, -48], [0, -36, -48], [0, -24, -36]], "C4'": [[-12, 0, -48], [-12, 12, -36], [0, 0, -36], [0, 12, -48]], "O3'": [[-36, -24, -48], [-36, -12, -60], [-24, -24, -60], [-24, -12, -48]], "C5'": [[-24, 12, -48], [-24, 24, -36], [-12, 12, -36], [-12, 24, -48]], "O5'": [[-36, 0, -48], [-36, 12, -60], [-24, 0, -60], [-24, 12, -48]], "P": [[-48, -12, -48], [-48, 0, -36], [-36, -12, -36], [-36, 0, -48]]}, "\u03b1": {"N1": [[0, 0, -12], [0, 12, 0], [12, 0, 0], [12, 12, -12]], "C2": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "N3": [[-12, 0, 0], [-12, 12, 12], [0, 0, 12], [0, 12, 0]], "C4": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C5": [[0, -12, 0], [0, 0, 12], [12, -12, 12], [12, 0, 0]], "C6": [[0, -12, 0], [0, 0, -12], [12, -12, -12], [12, 0, 0]], "O2": [[-24, 0, -12], [-24, 12, -24], [-12, 0, -24], [-12, 12, -12]], "O4": [[-24, -24, 12], [-24, -12, 0], [-12, -24, 0], [-12, -12, 12]], "C1'": [[0, -12, -24], [0, 0, -12], [12, -12, -12], [12, 0, -24]], "C2'": [[0, 0, -36], [0, 12, -24], [12, 0, -24], [12, 12, -36]], "O4'": [[-12, -24, -24], [-12, -12, -12], [0, -24, -12], [0, -12, -24]], "C3'": [[-12, -12, -36], [-12, 0, -48], [0, -12, -48], [0, 0, -36]], "O2'": [[-12, 12, -36], [-12, 24, -24], [0, 12, -24], [0, 24, -36]], "C4'": [[-24, -24, -36], [-24, -12, -24], [-12, -24, -24], [-12, -12, -36]], "O3'": [[-24, -12, -48], [-24, 0, -60], [-12, -12, -60], [-12, 0, -48]], "C5'": [[-36, -36, -36], [-36, -24, -48], [-24, -36, -48], [-24, -24, -36]], "O5'": [[-48, -48, -36], [-48, -36, -48], [-36, -48, -48], [-36, -36, -36]], "P": [[-60, -60, -36], [-60, -48, -48], [-48, -60, -48], [-48, -48, -36]]}}}, "bonds": {"IMP": [["N1", "C2", 2], ["C2", "N3", 2], ["N3", "C4", 2], ["C4", "C5", 2], ["C5", "C6", 2], ["C6", "N1", 2], ["C5", "N7", 1], ["N7", "C8", 1], ["C8", "N9", 1], ["N9", "C4", 1], ["C1'", "N9", 1], ["C2'", "C1'", 1], ["O4'", "C1'", 1], ["C3'", "C2'", 1], ["O2'", "C2'", 1], ["C4'", "C3'", 1], ["O3'", "C3'", 1], ["C5'", "C4'", 1], ["O5'", "C5'", 1], ["P", "O5'", 1], ["C4'", "O4'", 1], ["O6", "C6", 1]], "UMP": [["N1", "C2", 2], ["C2", "N3", 2], ["N3", "C4", 2], ["C4", "C5", 2], ["C5", "C6", 2], ["C6", "N1", 2], ["C1'", "N1", 1], ["C2'", "C1'", 1], ["O4'", "C1'", 1], ["C3'", "C2'", 1], ["O2'", "C2'", 1], ["C4'", "C3'", 1], ["O3'", "C3'", 1], ["C5'", "C4'", 1], ["O5'", "C5'", 1], ["P", "O5'", 1], ["C4'", "O4'", 1], ["O2", "C2", 1], ["O4", "C4", 1]]}, "orig": {"IMP": {"C1'": "rib", "C2'": "rib", "C3'": "rib", "C4'": "rib", "O4'": "rib", "O2'": "rib", "O3'": "rib", "C5'": "rib", "O5'": "rib", "P": "rib", "N9": "gln", "C4": "gly", "C5": "gly", "N7": "gly", "C8": "fmy", "N3": "gln", "C6": "co2", "O6": "co2", "N1": "asp", "C2": "fmy"}, "UMP": {"C1'": "rib", "C2'": "rib", "C3'": "rib", "C4'": "rib", "O4'": "rib", "O2'": "rib", "O3'": "rib", "C5'": "rib", "O5'": "rib", "P": "rib", "C2": "co2", "O2": "co2", "N3": "gln", "N1": "asp", "C6": "asp", "C5": "asp", "C4": "asp", "O4": "asp"}}, "step": {"IMP": {"C1'": 0, "C2'": 0, "C3'": 0, "C4'": 0, "O4'": 0, "O2'": 0, "O3'": 0, "C5'": 0, "O5'": 0, "P": 0, "N9": 1, "C4": 2, "C5": 2, "N7": 2, "C8": 3, "N3": 4, "C6": 6, "O6": 6, "N1": 7, "C2": 9}, "UMP": {"C1'": 4, "C2'": 4, "C3'": 4, "C4'": 4, "O4'": 4, "O2'": 4, "O3'": 4, "C5'": 4, "O5'": 4, "P": 4, "C2": 0, "O2": 0, "N3": 0, "N1": 1, "C6": 1, "C5": 1, "C4": 1, "O4": 1}}, "close": {"IMP": {"C8|N9": 5, "C2|N3": 9}, "UMP": {"N3|C4": 2, "C1'|N1": 4}}, "lab": {"IMP": ["PRPP\uff08\u30ea\u30dc\u30fc\u30b9 5-\u30ea\u30f3\u9178\uff09", "PurF\uff1a\u30b0\u30eb\u30bf\u30df\u30f3\u306e N\uff08N9\uff09", "PurD\uff1a\u30b0\u30ea\u30b7\u30f3\uff08C4\u30fbC5\u30fbN7\uff09", "PurN\uff1a\u30db\u30eb\u30df\u30eb\u57fa\uff08C8\uff09", "PurL\uff1a\u30b0\u30eb\u30bf\u30df\u30f3\u306e N\uff08N3\uff09", "PurM\uff1a5 \u54e1\u74b0\u304c\u9589\u3058\u308b", "PurK\u30fbPurE\uff1aCO\u2082\uff08C6\uff09", "PurC\uff1a\u30a2\u30b9\u30d1\u30e9\u30ae\u30f3\u9178\u306e N\uff08N1\uff09", "PurB\uff1a\u30d5\u30de\u30eb\u9178\u304c\u5916\u308c\u308b", "PurH\uff1a\u30db\u30eb\u30df\u30eb\u57fa\uff08C2\uff09\u30016 \u54e1\u74b0\u304c\u9589\u3058\u3066 IMP"], "UMP": ["\u30ab\u30eb\u30d0\u30e2\u30a4\u30eb\u30ea\u30f3\u9178\uff1aCO\u2082\uff08C2\uff09\u3068\u30b0\u30eb\u30bf\u30df\u30f3\u306e N\uff08N3\uff09", "ATCase\uff1a\u30a2\u30b9\u30d1\u30e9\u30ae\u30f3\u9178\uff08N1\u30fbC4\u30fbC5\u30fbC6\uff09", "\u30b8\u30d2\u30c9\u30ed\u30aa\u30ed\u30bf\u30fc\u30bc\uff1a\u74b0\u304c\u9589\u3058\u308b", "DHODH\uff1a\u30aa\u30ed\u30c8\u9178", "OPRT\uff1aPRPP \u306e\u30ea\u30dc\u30fc\u30b9\u306b\u3064\u306a\u304c\u308b\uff08ODC \u3067 CO\u2082 \u304c\u51fa\u3066 UMP\uff09"]}};
+const NAME={IMP:'イノシン酸（IMP）',UMP:'ウリジル酸（UMP）'};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let mol='IMP',st='β',step=9,acc=0,yaw=0.6,pitch=0.5,drag=null,last=null;
+const OC={rib:'#2e6fb7',gly:'#e67e22',fmy:'#27ae60',co2:'#7f8c8d',gln:'#16a085',asp:'#8e44ad'};
+function col(n){return OC[D.orig[mol][n]]||'#999';}
+const vis=n=>D.step[mol][n]<=step;
+function bstep(a,b){const k=D.close[mol][a+'|'+b]??D.close[mol][b+'|'+a];return k!==undefined?k:Math.max(D.step[mol][a],D.step[mol][b]);}
+function cen(T){return [0,1,2].map(i=>T.reduce((s,v)=>s+v[i],0)/4);}
+function proj(p,C){let q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]];let c=Math.cos(yaw),s=Math.sin(yaw);let X=c*q[0]+s*q[1],Y=-s*q[0]+c*q[1];
+ let cp=Math.cos(pitch),sp=Math.sin(pitch);let Z=cp*q[2]+sp*Y,Dp=-sp*q[2]+cp*Y;const sc=cv.width/210;return [cv.width/2+X*sc,cv.height/2-Z*sc,Dp];}
+const FACES=[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const S=D.pl[mol][st],names=Object.keys(S).filter(vis),allN=Object.keys(S);
+ let all=[];allN.forEach(n=>S[n].forEach(v=>all.push(v)));const C=[0,1,2].map(i=>all.reduce((s,v)=>s+v[i],0)/all.length);
+ const items=[];
+ if(document.getElementById('tet').checked)names.forEach(n=>{const P=S[n].map(v=>proj(v,C));FACES.forEach(f=>items.push({t:'f',p:f.map(i=>P[i]),c:col(n),z:(P[f[0]][2]+P[f[1]][2]+P[f[2]][2])/3}));});
+ const cc={};names.forEach(n=>cc[n]=proj(cen(S[n]),C));
+ for(const [a,b,k] of D.bonds[mol])if(bstep(a,b)<=step)items.push({t:'b',a:cc[a],b:cc[b],k:k,z:(cc[a][2]+cc[b][2])/2+0.01});
+ names.forEach(n=>items.push({t:'a',p:cc[n],c:col(n),n:n,z:cc[n][2]+0.02}));
+ items.sort((x,y)=>x.z-y.z);
+ for(const it of items){
+  if(it.t==='f'){ctx.beginPath();ctx.moveTo(it.p[0][0],it.p[0][1]);ctx.lineTo(it.p[1][0],it.p[1][1]);ctx.lineTo(it.p[2][0],it.p[2][1]);ctx.closePath();ctx.globalAlpha=0.15;ctx.fillStyle=it.c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(60,60,60,0.22)';ctx.lineWidth=0.7;ctx.stroke();}
+  else if(it.t==='b'){ctx.strokeStyle='#333';ctx.lineWidth=2.4;
+   if(it.k===2){const dx=it.b[0]-it.a[0],dy=it.b[1]-it.a[1],L=Math.hypot(dx,dy)||1,ox=-dy/L*3,oy=dx/L*3;
+    for(const s of [1,-1]){ctx.beginPath();ctx.moveTo(it.a[0]+s*ox,it.a[1]+s*oy);ctx.lineTo(it.b[0]+s*ox,it.b[1]+s*oy);ctx.lineWidth=1.8;ctx.stroke();}}
+   else{ctx.beginPath();ctx.moveTo(it.a[0],it.a[1]);ctx.lineTo(it.b[0],it.b[1]);ctx.stroke();}}
+  else{ctx.beginPath();ctx.arc(it.p[0],it.p[1],9,0,7);ctx.fillStyle=it.c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='#111';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText(it.n,it.p[0]+11,it.p[1]-7);}
+ }
+ ctx.fillStyle='#234';ctx.font='14px sans-serif';ctx.textAlign='left';
+ ctx.fillText(NAME[mol]+'　'+st+(st==='β'?'（教科書の形）':'')+'　原子 '+names.length+' / '+allN.length,12,22);
+ ctx.fillText('段 '+step+'：'+D.lab[mol][step],12,44);}
+function tick(t){if(last===null)last=t;const dt=t-last;last=t;if(document.getElementById('spin').checked&&!drag)yaw+=dt*0.0004;
+ if(document.getElementById('auto').checked){acc+=dt;if(acc>1600){acc=0;const mx=D.lab[mol].length-1;step=step>=mx?0:step+1;document.getElementById('stp').value=step;}}
+ draw();requestAnimationFrame(tick);}
+function sync(){document.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mol));
+ document.querySelectorAll('button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===st));}
+const stp=document.getElementById('stp');stp.oninput=()=>{step=+stp.value;document.getElementById('auto').checked=false;};
+document.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>{mol=b.dataset.m;const mx=D.lab[mol].length-1;stp.max=mx;step=mx;stp.value=mx;acc=0;sync();});
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{st=b.dataset.s;sync();});
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*0.01));});
+cv.addEventListener('pointerup',()=>{drag=null;});
+sync();requestAnimationFrame(tick);
+</script></div></body></html>

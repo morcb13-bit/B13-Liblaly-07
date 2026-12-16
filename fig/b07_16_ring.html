@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>図16-1 DHQ の環が閉じる</title>
+<meta name="claude:search" content="シキミ酸経路。DHQ 合成酵素が DAHP（炭素 7）の C2 と C7 をつないで閉じた 6 員環 3-デヒドロキナ酸（DHQ）を、原子一つを正四面体一つとして立方格子に置いた動く図。環を閉じたときに新しくできる C1 の向き R（教科書）と S の両方が置けることを切り替えて見せ、環を閉じる結合を外して見せる。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fbfaf7;color:#222;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 10px}
+canvas{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;touch-action:none}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.ctl button{padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
+.ctl button.on{background:#234;color:#fff;border-color:#234}
+p,li{font-size:14px;line-height:1.75}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>図16-1　DHQ の環が閉じる</h1>
+<canvas id="c" width="720" height="640"></canvas>
+<div class="ctl">
+<button data-k="R">1R（教科書）</button>
+<button data-k="S">1S</button>
+<button id="cut">環を閉じる結合を外して見る</button>
+<label><input type="checkbox" id="tet" checked> 正四面体</label>
+<label><input type="checkbox" id="spin" checked> 回して見る</label>
+</div>
+<p>DHQ 合成酵素が DAHP の C2 と C7 をつないで閉じた 6 員環、3-デヒドロキナ酸（DHQ）です。番号は DHQ のもので、DHQ の C1〜C6 は DAHP の C2〜C7、カルボキシ基の C7 は DAHP の C1 です。原子一つを正四面体一つとして、立方格子に置いています（<span class="k" style="background:#8e44ad"></span>PEP から来た C <span class="k" style="background:#2e6fb7"></span>E4P から来た C <span class="k" style="background:#c0392b"></span>O）。H は省き、C=O も単結合で置いています。</p>
+<ul>
+<li>結合した二つは、正四面体の頂点を一つ分け合います。赤い線が、環を閉じた C6–C1 の結合です。</li>
+<li>C3・C4 の向きは DAHP の C4・C5 から来たもので、(3R,4S) に固定しています。</li>
+<li>環を閉じたときに新しくできる C1 の向きは、R も S も置けます。ボタンで切り替えられます。教科書の形は (1R,3R,4S) です。</li>
+<li>「環を閉じる結合を外して見る」を押すと、赤い線が消え、どこで環が閉じたかが見えます。</li>
+<li>ドラッグで向きを変えられます。座標はすべて整数（12 の倍数）で、図にするところだけ小数にしています。</li>
+</ul>
+<script>
+const D={"pl": {"R": {"C1": [[0, 0, 12], [0, 12, 0], [12, 0, 0], [12, 12, 12]], "C2": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C7": [[-12, -12, 12], [-12, 0, 24], [0, -12, 24], [0, 0, 12]], "O1": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "C3": [[-12, -24, 0], [-12, -12, -12], [0, -24, -12], [0, -12, 0]], "O7a": [[-24, -12, 24], [-24, 0, 36], [-12, -12, 36], [-12, 0, 24]], "O7b": [[-24, 0, 12], [-24, 12, 24], [-12, 0, 24], [-12, 12, 12]], "C4": [[0, -36, -24], [0, -24, -12], [12, -36, -12], [12, -24, -24]], "O3": [[-24, -24, -12], [-24, -12, -24], [-12, -24, -24], [-12, -12, -12]], "C5": [[12, -24, -24], [12, -12, -12], [24, -24, -12], [24, -12, -24]], "O4": [[0, -48, -12], [0, -36, 0], [12, -48, 0], [12, -36, -12]], "O5": [[0, -36, -24], [0, -24, -36], [12, -36, -36], [12, -24, -24]], "C6": [[12, -12, -12], [12, 0, 0], [24, -12, 0], [24, 0, -12]]}, "S": {"C1": [[0, 0, 12], [0, 12, 0], [12, 0, 0], [12, 12, 12]], "C2": [[-12, -12, 12], [-12, 0, 0], [0, -12, 0], [0, 0, 12]], "C7": [[-12, -12, 12], [-12, 0, 24], [0, -12, 24], [0, 0, 12]], "O1": [[-12, 0, 0], [-12, 12, -12], [0, 0, -12], [0, 12, 0]], "C3": [[0, -24, -12], [0, -12, 0], [12, -24, 0], [12, -12, -12]], "O7a": [[-24, -12, 24], [-24, 0, 36], [-12, -12, 36], [-12, 0, 24]], "O7b": [[-24, 0, 12], [-24, 12, 24], [-12, 0, 24], [-12, 12, 12]], "C4": [[12, -12, -12], [12, 0, -24], [24, -12, -24], [24, 0, -12]], "O3": [[-12, -36, -12], [-12, -24, -24], [0, -36, -24], [0, -24, -12]], "C5": [[12, 0, 0], [12, 12, -12], [24, 0, -12], [24, 12, 0]], "O4": [[12, -24, -24], [12, -12, -36], [24, -24, -36], [24, -12, -24]], "O5": [[0, 12, -24], [0, 24, -12], [12, 12, -12], [12, 24, -24]], "C6": [[12, 12, 12], [12, 24, 0], [24, 12, 0], [24, 24, 12]]}}, "bonds": [["C2", "C1"], ["C7", "C1"], ["O1", "C1"], ["C3", "C2"], ["O7a", "C7"], ["O7b", "C7"], ["C4", "C3"], ["O3", "C3"], ["C5", "C4"], ["O4", "C4"], ["O5", "C5"], ["C6", "C5"]], "pep": ["C1", "C2", "C7"]};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let cur='R',yaw=0.6,pitch=0.5,drag=null,last=null,cut=false,sep=0;
+const col=n=>n[0]==='C'?(D.pep.includes(n)?'#8e44ad':'#2e6fb7'):(n[0]==='P'?'#e67e22':'#c0392b');
+function cen(T){return [0,1,2].map(i=>T.reduce((s,v)=>s+v[i],0)/4);}
+function proj(p,C){let q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]];let c=Math.cos(yaw),s=Math.sin(yaw);let X=c*q[0]+s*q[1],Y=-s*q[0]+c*q[1];
+ let cp=Math.cos(pitch),sp=Math.sin(pitch);let Z=cp*q[2]+sp*Y,Dp=-sp*q[2]+cp*Y;const sc=cv.width/140;return [cv.width/2+X*sc,cv.height/2-Z*sc,Dp];}
+const FACES=[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const S=D.pl[cur],names=Object.keys(S);
+ const off=n=>[0,0,0];
+ const A={};names.forEach(n=>{const o=off(n);A[n]=S[n].map(v=>[v[0]+o[0],v[1]+o[1],v[2]+o[2]]);});
+ let all=[];names.forEach(n=>A[n].forEach(v=>all.push(v)));const C=[0,1,2].map(i=>all.reduce((s,v)=>s+v[i],0)/all.length);
+ const items=[];
+ if(document.getElementById('tet').checked)names.forEach(n=>{const P=A[n].map(v=>proj(v,C));FACES.forEach(f=>items.push({t:'f',p:f.map(i=>P[i]),c:col(n),z:(P[f[0]][2]+P[f[1]][2]+P[f[2]][2])/3}));});
+ const cc={};names.forEach(n=>cc[n]=proj(cen(A[n]),C));
+ for(const [a,b] of D.bonds)items.push({t:'b',a:cc[a],b:cc[b],z:(cc[a][2]+cc[b][2])/2+0.01,c:'#333',w:1});
+ items.push({t:'b',a:cc.C6,b:cc.C1,z:(cc.C6[2]+cc.C1[2])/2+0.01,c:'#d62728',w:1-sep});
+ names.forEach(n=>items.push({t:'a',p:cc[n],c:col(n),n:n,z:cc[n][2]+0.02}));
+ items.sort((x,y)=>x.z-y.z);
+ for(const it of items){
+  if(it.t==='f'){ctx.beginPath();ctx.moveTo(it.p[0][0],it.p[0][1]);ctx.lineTo(it.p[1][0],it.p[1][1]);ctx.lineTo(it.p[2][0],it.p[2][1]);ctx.closePath();ctx.globalAlpha=0.16;ctx.fillStyle=it.c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(60,60,60,0.25)';ctx.lineWidth=0.7;ctx.stroke();}
+  else if(it.t==='b'){if(it.w<=0)continue;ctx.globalAlpha=it.w;ctx.beginPath();ctx.moveTo(it.a[0],it.a[1]);ctx.lineTo(it.b[0],it.b[1]);ctx.strokeStyle=it.c;ctx.lineWidth=it.c==='#333'?2.6:4;ctx.stroke();ctx.globalAlpha=1;}
+  else{ctx.beginPath();ctx.arc(it.p[0],it.p[1],9,0,7);ctx.fillStyle=it.c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='#111';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText(it.n,it.p[0]+11,it.p[1]-7);}
+ }
+ ctx.fillStyle='#234';ctx.font='14px sans-serif';ctx.textAlign='left';
+ ctx.fillText('3-デヒドロキナ酸（DHQ）　(1'+cur+',3R,4S)'+(cur==='R'?'　教科書の形':'')+'　炭素 7、6 員環',12,22);}
+function tick(t){if(last===null)last=t;const dt=t-last;last=t;if(document.getElementById('spin').checked&&!drag)yaw+=dt*0.0004;
+ sep+=(cut?1:-1)*dt*0.0015;sep=Math.max(0,Math.min(1,sep));draw();requestAnimationFrame(tick);}
+function go(k){cur=k;document.querySelectorAll('button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
+document.getElementById('cut').onclick=e=>{cut=!cut;e.target.classList.toggle('on',cut);e.target.textContent=cut?'環を閉じて見る':'環を閉じる結合を外して見る';};
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*0.01));});
+cv.addEventListener('pointerup',()=>{drag=null;});
+go('R');requestAnimationFrame(tick);
+</script></div></body></html>
